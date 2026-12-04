@@ -8,13 +8,14 @@
 
 ▶ **Live gallery (plays in the browser)** — <https://mlf631666711-cloud.github.io/remotion-gallery/>
 
-A collection of HTML animations we build. Every piece is a **zero-dependency single-file HTML** — double-click to play, no build step, readable source — shipped together with its rendered MP4.
+A collection of HTML animations we build. Every piece is a **zero-dependency single-file HTML** — double-click to play, no build step, readable source. Pieces with an audio track also ship a rendered MP4.
 
 ## Demos
 
 | # | Demo | Length | Watch | Source |
 |---|---|---|---|---|
 | 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | 10.4s | [▶ Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | [Folder](demos/mag7-market-cap-race/) |
+| 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [Folder](demos/pulse-mg-promo/) |
 
 ## Repository layout
 
@@ -25,12 +26,18 @@ A collection of HTML animations we build. Every piece is a **zero-dependency sin
 ├── favicon.svg
 ├── README.md  README.en.md  LICENSE
 └── demos/
-    └── mag7-market-cap-race/       # Demo 01
-        ├── index.html              # Detail page (player + entry points)
-        ├── effects.html            # Main file: double-click to play
-        ├── effects.render.html     # Export build: frame-seekable
-        ├── mag7_1920x1080.mp4      # Rendered video
-        ├── preview.png             # 1920×1080 end-card still
+    ├── mag7-market-cap-race/       # Demo 01
+    │   ├── index.html              # Detail page (player + entry points)
+    │   ├── effects.html            # Main file: double-click to play
+    │   ├── effects.render.html     # Export build: frame-seekable
+    │   ├── mag7_1920x1080.mp4      # Rendered video
+    │   ├── preview.png             # 1920×1080 end-card still
+    │   └── thumb.png               # 960px card thumbnail
+    └── pulse-mg-promo/             # Demo 02
+        ├── index.html              # Detail page (animation embedded, plays on open)
+        ├── pulse-mg-promo.html     # Main file: double-click to play
+        ├── pulse-mg-promo.render.html   # Export build: frame-seekable
+        ├── preview.png             # 1920×1080 still
         └── thumb.png               # 960px card thumbnail
 ```
 
@@ -43,7 +50,7 @@ demos/<slug>/            # kebab-case slug, e.g. spring-launch-teaser
   ├── index.html         # detail page (copy demo 01 and adapt)
   ├── <main>.html        # zero-dependency, double-click to play
   ├── <main>.render.html # exposes window.__seek(t) / window.__duration
-  ├── <slug>_1920x1080.mp4
+  ├── <slug>_1920x1080.mp4 # rendered video (drop the line if there isn't one — don't fake a silent mp4)
   ├── preview.png        # 1920×1080 end-card still
   └── thumb.png          # card thumbnail
 ```
@@ -67,7 +74,7 @@ git add -A && git commit -m "add: <demo name>" && git push
 - **Zero dependency** — no CDN, no packages. One HTML file dropped into a browser just runs.
 - **Two builds per demo** — the main file is for watching; the `.render.html` file is for exporting. It exposes `window.__seek(t)` and `window.__duration`, with all CSS animation and accumulated state stripped out, so the same `t` renders byte-identically every run.
 - **Detail page plays** — every `demos/<slug>/index.html` plays the video on open and links back to the gallery.
-- **Video naming** — `<slug>_1920x1080.mp4`, 1920×1080 / 30fps / H.264.
+- **Video naming** — `<slug>_1920x1080.mp4`, 1920×1080 / 30fps / H.264. If the audio is synthesized live with Web Audio, ship the HTML only — don't bolt on a silent mp4 just to match the pattern.
 
 ---
 
@@ -90,43 +97,6 @@ A zero-dependency, single-file HTML data animation: seven tech giants race bar-b
 | `mag7_1920x1080.mp4` | Rendered video: 1920×1080 / 30 fps / 10.4 s / 1.6 MB |
 | `preview.png` | Still frame from the end card (the detail-page cover) |
 
-### Structure (10.4 s total)
-
-| Segment | Time | What happens |
-|---|---|---|
-| Intro | 0 – 1.75 s | Kicker + title pop in letter by letter (`translateY(34px) scale(.6)` → settled) under a light sweep crossing left to right |
-| Race | 1.75 – 9.0 s | 7 bars grow by linear interpolation of market cap; the axis rescales dynamically with `dynMax = maxV × 1.08`; rankings swap with `_disp += (rank − _disp) × 0.16` easing; the year counter follows |
-| Outro | 9.0 – 10.4 s | Lower third: NVIDIA NVDA, ten years `$11B → $3,355B`, a **~300×** gain |
-
-### Data (USD billions)
-
-| Company | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Apple AAPL | 643 | 584 | 609 | 861 | 746 | 1287 | 2255 | 2901 | 2066 | 2994 | **3863** |
-| Microsoft MSFT | 382 | 440 | 483 | 660 | 780 | 1200 | 1681 | 2522 | 1787 | 2794 | **3200** |
-| NVIDIA NVDA | 11 | 18 | 58 | 117 | 81 | 144 | 323 | 735 | 364 | 1223 | **3355** |
-| Alphabet GOOG | 360 | 528 | 539 | 729 | 724 | 921 | 1185 | 1917 | 1145 | 1756 | **2365** |
-| Amazon AMZN | 144 | 318 | 356 | 564 | 737 | 920 | 1634 | 1691 | 857 | 1570 | **2352** |
-| Meta | 217 | 297 | 332 | 513 | 374 | 585 | 778 | 922 | 320 | 910 | **1514** |
-| Tesla TSLA | 28 | 32 | 34 | 52 | 57 | 76 | 669 | 1061 | 389 | 790 | **1385** |
-
-Source: Visual Capitalist / CompaniesMarketCap — USD billions, year-end values.
-
-### Make it your own
-
-Everything lives in the `PRESETS` array. Add one preset object and you are done:
-
-```js
-{
-  id:'your-id', label:'name shown in the dropdown',
-  kicker:'small text on top', title:'main title', sub:'subtitle', unit:'unit line',
-  years:[2020,2021,2022,2023,2024],
-  fmt: v => '$' + Math.round(v) + 'B',
-  outro:{ emoji:'🏆', title:'outro title', desc:'outro description' },
-  companies:[ {key, name, tk, c, v:[/* one value per year */]} ]
-}
-```
-
 ### Turning the HTML into an MP4
 
 ```
@@ -141,6 +111,40 @@ To supersample, screenshot with `deviceScaleFactor: 2` (renders at 3840×2160) a
 
 - **Bar width is clamped**: `pct = clamp(v / dynMax * 100, 2, 94)`. So the shortest bar (Tesla) looks longer than a strictly linear scale would suggest — that is the intentional 2% floor, not a bug.
 - **`effects.html` does not satisfy the frame-seek contract**: it relies on CSS animation plus rAF accumulated state, so the same `t` can render differently across two runs. Use `effects.render.html` for export.
+
+---
+
+## Demo 02 · Pulse · A 29-second MG Promo
+
+**Pulse · 29 秒 MG 宣传片**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/>
+
+A 29-second product promo: notifications everywhere → one inbox catches them → drag a card on the board → one sentence turns into a weekly report → the numbers collapse into a wordmark. **Not a single asset file**: the whole film is drawn frame by frame on one canvas, and the sound effects and score are synthesized live with Web Audio. The picture is a pure function of the frame number, so dragging the scrubber reproduces any moment instantly.
+
+> Every file name below lives in `demos/pulse-mg-promo/`.
+
+### Files
+
+| File | Description |
+|---|---|
+| `pulse-mg-promo.html` | **Main file.** Self-contained single file (zero external dependencies) — double-click to play. Ships its own control bar (play / pause, scrub, sound toggle). |
+| `pulse-mg-promo.render.html` | **Export build.** No rAF auto-run, no audio. Exposes `window.__seek(t)` / `window.__duration` / `window.__frame(f)`; the same `t` renders identically every run. |
+| `preview.png` | Still frame (detail-page cover) |
+
+No mp4: the audio is synthesized live, so a silent render would be pointless — a real export means recording the audio track separately first.
+
+### Turning it into frames
+
+```
+1. Open pulse-mg-promo.render.html with Playwright / Puppeteer (viewport 1920×1080)
+2. For each t (t = i/30, i = 0…869): call window.__seek(t), then screenshot
+3. ffmpeg -framerate 30 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+### One implementation gotcha
+
+- **No accumulated state inside `draw()`** — arbitrary seeking only works because the picture depends on the frame number alone. The moment you write `x += dt`, the same frame renders differently on two runs and the scrubber drifts.
 
 ## License
 

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulse · 29 秒 MG 宣传片 | Pulse · MG Promo</title>
+<meta name="description" content="一份零依赖单文件 HTML 的 29 秒 MG 宣传片：七个镜头全靠一个 canvas 画，音效与配乐由 Web Audio 现场合成，打开就在播。" />
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+<meta property="og:title" content="Pulse · 29 秒 MG 宣传片" />
+<meta property="og:description" content="A 29-second motion-graphics promo in one HTML file — one canvas, Web Audio, no assets." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/" />
+<meta property="og:image" content="https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{
+    --bg:#05060a; --panel:#0c0e15; --line:#1d2130;
+    --ink:#eef1f7; --dim:#8b93a7; --dim2:#5d6478;
+    --gold:#e8c15c; --ind:#8b7bff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    min-height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Helvetica Neue",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+    padding:44px 24px; position:relative; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background:
+      radial-gradient(900px 420px at 50% -8%, rgba(90,140,255,.16), transparent 70%),
+      radial-gradient(700px 500px at 88% 108%, rgba(123,105,255,.12), transparent 70%);
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:
+      radial-gradient(1.2px 1.2px at 12% 22%, #fff 40%, transparent 41%),
+      radial-gradient(1px 1px at 78% 12%, #cfe0ff 40%, transparent 41%),
+      radial-gradient(1px 1px at 34% 78%, #fff 40%, transparent 41%),
+      radial-gradient(1.4px 1.4px at 62% 56%, #bcd0ff 40%, transparent 41%),
+      radial-gradient(1px 1px at 88% 82%, #fff 40%, transparent 41%),
+      radial-gradient(1px 1px at 22% 52%, #dfe8ff 40%, transparent 41%);
+  }
+  main{position:relative; z-index:1; width:100%; max-width:980px;}
+
+  .back{
+    display:inline-block; margin-bottom:18px; padding-bottom:2px; font-size:12px; letter-spacing:.09em;
+    color:var(--dim2); text-decoration:none; border-bottom:1px solid #262b3d;
+    transition:color .18s ease, border-color .18s ease;
+  }
+  .back:hover{color:var(--gold); border-color:var(--gold);}
+
+  .kicker{
+    font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--dim2);
+    display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap;
+  }
+  .kicker b{color:var(--gold); font-weight:600;}
+  h1{
+    margin:18px 0 10px; text-align:center;
+    font-size:clamp(28px,5.2vw,54px); line-height:1.12; font-weight:800; letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff 30%,#9aa6c2 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{text-align:center; color:var(--dim); font-size:clamp(12px,1.6vw,15px); letter-spacing:.06em; margin-bottom:26px;}
+
+  /* 舞台：直接内嵌动画本体，打开即在播 —— 没有「再点一次」这一层 */
+  .stage{
+    position:relative; border-radius:12px; overflow:hidden; background:#000;
+    border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.6);
+    aspect-ratio:16/9;
+  }
+  .stage iframe{display:block; width:100%; height:100%; border:0;}
+  .hint{
+    display:flex; gap:9px; align-items:center; justify-content:center; flex-wrap:wrap;
+    margin-top:12px; color:var(--dim2); font-size:11.5px; letter-spacing:.04em;
+  }
+  .hint kbd{
+    font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:#12151f; border:1px solid #262b3d; border-radius:5px; padding:4px 6px; color:var(--dim);
+  }
+  @media (max-width:700px){ .stage{aspect-ratio:16/10;} }
+
+  .actions{display:flex; gap:12px; justify-content:center; margin:26px 0 20px; flex-wrap:wrap;}
+  a.btn{
+    display:inline-flex; align-items:center; gap:9px;
+    padding:12px 22px; border-radius:999px; font-size:14px; font-weight:600;
+    text-decoration:none; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  a.btn:hover{transform:translateY(-2px); border-color:#39405a;}
+  a.btn.primary{background:linear-gradient(180deg,#f0d077,#d3a53c); color:#241a02; border-color:#f0d077;}
+  a.btn.primary:hover{background:linear-gradient(180deg,#f7dc8c,#e0b349);}
+  a.btn .dot{width:8px;height:8px;border-radius:50%;}
+
+  .meta{display:flex; gap:10px 26px; flex-wrap:wrap; justify-content:center; color:var(--dim2); font-size:12px; letter-spacing:.03em;}
+  .meta span{display:inline-flex; align-items:center; gap:7px;}
+  .meta i{width:7px;height:7px;border-radius:2px;display:inline-block;}
+
+  footer{
+    margin-top:26px; padding-top:18px; border-top:1px solid var(--line);
+    text-align:center; color:var(--dim2); font-size:11.5px; line-height:1.9; letter-spacing:.03em;
+  }
+  footer a{color:var(--dim); text-decoration:none; border-bottom:1px solid #262b3d;}
+  footer a:hover{color:var(--gold); border-color:var(--gold);}
+
+  @media (prefers-reduced-motion: no-preference){
+    main{animation:rise .7s cubic-bezier(.22,.7,.24,1) both;}
+    @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">&larr; Remotion Gallery</a>
+
+  <div class="kicker"><span>MOTION GRAPHICS</span><span>·</span><b>29s · 7 SHOTS</b><span>·</span><span>SINGLE-FILE HTML</span></div>
+
+  <h1>Pulse · 29 秒 MG 宣传片</h1>
+  <div class="sub">Pulse &middot; A 29-second motion-graphics promo</div>
+
+  <div class="stage">
+    <iframe src="pulse-mg-promo.html" title="Pulse · 29 秒 MG 宣传片（打开即在播）" loading="eager" allow="autoplay"></iframe>
+  </div>
+  <div class="hint">
+    <span>打开即在播 &middot; 点一下画面出声</span>
+    <span>&middot;</span>
+    <span>自带播放条：<kbd>暂停</kbd><kbd>拖动进度</kbd><kbd>声音</kbd></span>
+    <span>&middot;</span>
+    <a href="pulse-mg-promo.html" style="color:var(--dim);text-decoration:none;border-bottom:1px solid #262b3d;">全屏打开 &nearr;</a>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="pulse-mg-promo.html"><span class="dot" style="background:#241a02"></span>即点即看（独立页）</a>
+    <a class="btn" href="pulse-mg-promo.render.html"><span class="dot" style="background:#8fd63f"></span>出片版（可逐帧 seek）</a>
+    <a class="btn" href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/pulse-mg-promo"><span class="dot" style="background:#2ec7b4"></span>源码</a>
+  </div>
+
+  <div class="meta">
+    <span><i style="background:var(--gold)"></i>29s &middot; 1920&times;1080 &middot; 30fps &middot; 870 帧</span>
+    <span><i style="background:var(--ind)"></i>零依赖单文件 &middot; 无素材文件</span>
+    <span><i style="background:#8fd63f"></i>单 canvas + Web Audio 实时合成</span>
+  </div>
+
+  <footer>
+    这个作品只交 HTML、不出 MP4：音效和配乐是 Web Audio 现场合成的，成片要把音轨单独录一遍才有意义。<br />
+    需要帧序列就直接用出片版，<code>window.__seek(t)</code> 取任意时刻。<br />
+    <a href="../../">&larr; 回到作品集</a> &nbsp;·&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.md">中文说明</a> &nbsp;·&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.en.md">English</a> &nbsp;·&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery">GitHub Repository</a>
+  </footer>
+</main>
+</body>
+</html>

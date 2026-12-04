@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>Pulse · 29s MG 宣传片</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07080f;color:#cfd3e6;font:14px "PingFang SC","Microsoft YaHei",Arial,sans-serif}
+canvas{display:block;width:min(100vw,calc((100vh - 56px)*16/9),1920px);aspect-ratio:16/9;margin:0 auto;background:#0D1020}
+#bar{display:flex;gap:14px;align-items:center;justify-content:center;height:56px;padding:0 16px}
+#bar button{background:#5B4BFF;border:0;color:#fff;border-radius:8px;padding:8px 18px;font-size:14px;cursor:pointer}
+#seek{flex:1;max-width:900px;accent-color:#8B7BFF}
+#time{font-variant-numeric:tabular-nums;min-width:150px}
+body.bare #bar{display:none}body.bare canvas{width:min(100vw,calc(100vh*16/9))}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="bar"><button id="play">暂停</button><input id="seek" type="range" min="0" max="29" step="0.001" value="0"><span id="time"></span><label><input type="checkbox" id="snd" checked> 声音</label><small>首次点击页面启用声音</small></div>
+<script>
+/* =====================================================================
+   Pulse · 29s MG 宣传片 —— 单 canvas，draw(s) → f=s×30 → 按帧区间分派 7 个独立 shot 函数
+   1920×1080 · 30fps · 870 帧
+   S1 0–80 钩子(远景) | S2 80–170 汇聚(中景) | S3 170–310 产品(卡→窗口，中近景)
+   S4 310–420 输入(推近→特写) | S5 420–568 结果(拉→摇→推到数字特写) | S6 568–720 数字(横摇)
+   S7 720–870 收束(logo)
+   承接物： S1→S2 通知条(同一批对象被吸入)  S2→S3 任务卡(扩成窗口)
+            S3→S4 输入条(相机推入)  S4→S5 提示词气泡(长成报告卡)
+            S5→S6 “+86%”胶囊(扩成满屏底色，数字同位同号)  S6→S7 “0”环(缩成 logo 环，圆点轨道连续)
+   纯函数：画面只由帧号 f 决定（无逐帧累积状态），任意 seek 可重现。
+   ===================================================================== */
+const W=1920,H=1080,FPS=30,TOTAL=870,DUR=TOTAL/FPS;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const NAVY='#0D1020',IND='#5B4BFF',IND2='#8B7BFF',PAPER='#F5F6FA',INK='#161A2B',GR='#8A90A6',LINE='#E3E6EF',ORG='#FF6B4A',GRN='#22C58B',YEL='#FFC24A',RED='#FF4D6A',BLU='#4DA3FF';
+const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif';
+let AMB=1; /* 环境层开关（背景点阵漂移/光晕/波纹）：测“剔除环境层”静止占比时置 0 */
+
+/* ---------- 曲线 ---------- */
+const cl=(a,b=0,c=1)=>Math.max(b,Math.min(c,a));
+const prog=(f,a,b)=>cl((f-a)/(b-a));
+const eo=a=>1-Math.pow(1-cl(a),3), ei=a=>Math.pow(cl(a),3);
+const eio=a=>{a=cl(a);return a<.5?4*a*a*a:1-Math.pow(-2*a+2,3)/2};
+const ob=a=>{a=cl(a);const c=1.70158;return 1+(c+1)*Math.pow(a-1,3)+c*Math.pow(a-1,2)};
+const mix=(a,b,t)=>a+(b-a)*t;
+const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+
+/* ---------- 绘制基元 ---------- */
+function rr(px,py,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+function box(px,py,w,h,r,fill,o={}){x.save();x.globalAlpha*=o.a==null?1:o.a;if(o.sh){x.shadowColor=o.shc||'rgba(8,10,40,.30)';x.shadowBlur=o.sh;x.shadowOffsetY=o.sy==null?o.sh/3:o.sy}rr(px,py,w,h,r);if(fill){x.fillStyle=fill;x.fill()}if(o.st){x.shadowColor='transparent';x.lineWidth=o.lw||2;x.strokeStyle=o.st;if(o.dash)x.setLineDash(o.dash);x.stroke()}x.restore()}
+function txt(s,px,py,size,col,o={}){x.save();x.font=`${o.w||800} ${size}px ${FONT}`;x.textAlign=o.al||'left';x.textBaseline=o.bl||'middle';x.globalAlpha*=o.a==null?1:o.a;x.fillStyle=col;x.fillText(s,px,py);x.restore()}
+function tw(s,size,w=800){x.save();x.font=`${w} ${size}px ${FONT}`;const m=x.measureText(s).width;x.restore();return m}
+function circ(cx,cy,r,fill,o={}){x.save();x.globalAlpha*=o.a==null?1:o.a;x.beginPath();x.arc(cx,cy,Math.max(.01,r),0,Math.PI*2);if(fill){x.fillStyle=fill;x.fill()}if(o.st){x.lineWidth=o.lw||2;x.strokeStyle=o.st;x.stroke()}x.restore()}
+/* 左→右擦除 + 上滑显现；p∈[0,1] */
+function wipe(p,px,py,w,h,fn){if(p<=0)return;x.save();x.beginPath();x.rect(px,py,w*p+1,h);x.clip();x.translate(0,(1-p)*20);fn();x.restore()}
+function wipeTxt(s,cx,cy,size,col,p,o={}){const w=tw(s,size,o.w||800),l=o.al==='left'?cx:cx-w/2;wipe(p,l-12,cy-size,w+24,size*2,()=>txt(s,l,cy,size,col,{w:o.w}))}
+function cursor(px,py,a=1){x.save();x.globalAlpha*=a;x.translate(px,py);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.shadowOffsetY=4;x.beginPath();x.moveTo(0,0);x.lineTo(0,34);x.lineTo(9,26);x.lineTo(15,40);x.lineTo(22,37);x.lineTo(16,24);x.lineTo(27,24);x.closePath();x.fillStyle='#fff';x.fill();x.shadowColor='transparent';x.lineWidth=2.5;x.strokeStyle=INK;x.stroke();x.restore()}
+
+/* ---------- 相机：单调 Hermite，保持经过点的速度，并在取景换向时制动 ---------- */
+const PC={x:1500,y:350}, Z6=300/56;              /* “+86%” 胶囊中心；Z6 使 56px 字号放大到 300px */
+const CK=[
+  [0,960,540,.82],[54,960,540,.88],[80,960,540,.93],[114,960,540,1.05],[154,960,540,1.07],
+  [205,956,540,.99],[244,943,538,1.02],[280,1008,543,1.08],[302,1050,548,1.12],[310,1054,598,1.20],
+  [328,1016,822,1.55],[350,1014,848,1.63],[368,1045,855,1.62],[380,1030,855,1.59],
+  [393,1008,800,1.48],[405,1030,664,1.29],[420,1044,535,1.06],[440,1058,520,1.01],
+  [466,1080,524,1.04],[484,1075,521,1.08],[520,1215,520,1.35],[534,1315,475,1.70],
+  [548,1396,421,2.23],[568,PC.x,PC.y,Z6]
+];
+function camAt(f){const K=CK,n=K.length;if(f<=K[0][0])return{cx:K[0][1],cy:K[0][2],z:K[0][3]};if(f>=K[n-1][0])return{cx:K[n-1][1],cy:K[n-1][2],z:K[n-1][3]};
+  let i=0;while(f>=K[i+1][0])i++;
+  const v=(k,j)=>j===3?Math.log(K[k][3]):K[k][j];
+  const m=(k,j)=>{
+    if(k===0||k===n-1)return 0;
+    const before=K[k][0]-K[k-1][0],after=K[k+1][0]-K[k][0];
+    const left=(v(k,j)-v(k-1,j))/before,right=(v(k+1,j)-v(k,j))/after;
+    if(left*right<=0)return 0;
+    const w1=2*after+before,w2=after+2*before;
+    return (w1+w2)/(w1/left+w2/right);
+  };
+  const dt=K[i+1][0]-K[i][0],s=(f-K[i][0])/dt,s2=s*s,s3=s2*s,h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2;
+  const ch=j=>h00*v(i,j)+h10*dt*m(i,j)+h01*v(i+1,j)+h11*dt*m(i+1,j);
+  return{cx:ch(1),cy:ch(2),z:Math.exp(ch(3))}}
+function applyCam(f){const c=camAt(f);x.translate(W/2,H/2);x.scale(c.z,c.z);x.translate(-c.cx,-c.cy);return c}
+
+/* ---------- 背景 ---------- */
+function bgDark(f){x.fillStyle=NAVY;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W*.3+AMB*Math.sin(f*.02)*160,H*.35,0,W*.3,H*.35,950);g.addColorStop(0,'rgba(91,75,255,.30)');g.addColorStop(1,'rgba(91,75,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const c=camAt(f),st=64,ox=(((-c.cx*.3+AMB*f*.6)%st)+st)%st,oy=(((-c.cy*.3+AMB*f*.35)%st)+st)%st;
+  x.fillStyle='rgba(255,255,255,.10)';for(let gx=ox-st;gx<W+st;gx+=st)for(let gy=oy-st;gy<H+st;gy+=st)x.fillRect(gx,gy,3,3)}
+function bgInd(f,camx){x.fillStyle=IND;x.fillRect(0,0,W,H);
+  const a=prog(f,568,592),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(139,123,255,.55)');g.addColorStop(1,'rgba(30,20,120,.55)');x.globalAlpha=a;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
+  const st=120,ox=(((-camx*.5)%st)+st)%st;x.strokeStyle=`rgba(255,255,255,${.10*a})`;x.lineWidth=2;x.beginPath();for(let gx=ox-st;gx<W+st;gx+=st){x.moveTo(gx,0);x.lineTo(gx,H)}x.stroke()}
+
+/* =====================================================================
+   持久对象（跨镜、纯函数）
+   ===================================================================== */
+const CHIPS=[['客户消息 ×27',ORG],['待审批 5',YEL],['@你 12',IND],['报表催办',ORG],['会议 10:00',GRN],['Bug #482',RED],['邮件 99+',BLU],['群消息 ×86',GRN],['日报未交',YEL],['客户投诉',RED]];
+const CHIP_OFFSETS=[[0,0],[0,0],[0,0],[-25,28],[0,0],[-40,-16],[0,0],[0,-16],[0,-32],[0,0]];
+function chipState(i,f){const a=i*Math.PI*2/10+.3,rx=520+hash(i)*320,ry=230+hash(i+9)*170,[ox,oy]=CHIP_OFFSETS[i],bx=960+Math.cos(a)*rx+ox,by=540+Math.sin(a)*ry+oy;
+  const p=ob(prog(f,i*3,i*3+22)),w=prog(f,i*3+22,i*3+30);
+  let px=mix(960+(bx-960)*2.8,bx,p)+Math.sin(f*.13+i*2)*16*w,py=mix(540+(by-540)*2.8,by,p)+Math.cos(f*.11+i*3)*14*w;
+  const rot=Math.sin(f*.09+i)*.07*w+(1-p)*.6*(hash(i+3)-.5);
+  const e=ei(prog(f,54+i*2,108+i)),ang=e*1.7,cs=Math.cos(ang),sn=Math.sin(ang),k=1-e,dx=px-960,dy=py-540;
+  px=960+(dx*cs-dy*sn)*k;py=540+(dx*sn+dy*cs)*k;
+  return{px,py,rot:rot+e*1.2,sc:1-.55*e,al:prog(f,i*3,i*3+6)*(1-prog(e,.9,1)),e}}
+function drawChip(i,f){const s=chipState(i,f);if(s.al<=.01)return;const [lab,col]=CHIPS[i],w=120+lab.length*27,h=76;
+  x.save();x.globalAlpha*=s.al;x.translate(s.px,s.py);x.rotate(s.rot);x.scale(s.sc,s.sc);
+  box(-w/2,-h/2,w,h,22,'#FFFFFF',{sh:26});box(-w/2+12,-h/2+12,52,52,15,col);txt('!',-w/2+38,0,34,'#fff',{al:'center'});
+  txt(lab,-w/2+78,2,30,INK);
+  const pu=.5+.5*Math.sin(f*.3+i*1.7);circ(w/2-6,-h/2+6,9+pu*3,RED,{a:.95});x.restore()}
+
+/* 任务卡 → 窗口：同一逻辑对象，一个状态函数驱动位置/尺寸/圆角 */
+function cardRect(f){if(f<108)return null;const pop=ob(prog(f,108,128)),t=eio(prog(f,156,212)),fl=Math.sin(f*.12)*8*(1-eio(prog(f,148,156)));
+  const w0=360*pop,h0=200*pop;return{t,x:mix(960-w0/2,210,t),y:mix(540-h0/2+fl,110,t),w:mix(w0,1500,t),h:mix(h0,860,t),r:mix(26,24,t)}}
+function drawCard(f){const R=cardRect(f);if(!R)return;
+  /* 弹出闪环 */
+  if(f>=108&&f<140){const p=prog(f,108,140);circ(960,540,mix(100,520,eo(p)),null,{st:'#fff',lw:8*(1-p),a:1-p});for(let k=0;k<12;k++){const a=k/12*Math.PI*2+.2,r0=mix(120,380,eo(p)),r1=r0+60*(1-p);x.save();x.globalAlpha=1-p;x.strokeStyle=k%2?IND2:'#fff';x.lineWidth=6;x.beginPath();x.moveTo(960+Math.cos(a)*r0,540+Math.sin(a)*r0);x.lineTo(960+Math.cos(a)*r1,540+Math.sin(a)*r1);x.stroke();x.restore()}}
+  box(R.x,R.y,R.w,R.h,R.r,PAPER,{sh:70,sy:30,shc:'rgba(0,0,0,.45)'});
+  x.save();rr(R.x,R.y,R.w,R.h,R.r);x.clip();
+  const ca=1-prog(R.t,.22,.64);
+  if(ca>0){x.save();x.globalAlpha*=ca;x.translate(R.x,R.y);x.fillStyle=IND;x.fillRect(0,0,10,R.h);circ(44,52,17,null,{st:IND,lw:5});txt('整理本周客户反馈',76,52,32,INK);txt('今天 · 由 Pulse 创建',76,98,22,GR,{w:600});
+    box(32,134,170,16,8,LINE);box(32,134,170*.55,16,8,IND);for(let k=0;k<3;k++)circ(300-k*26,150,13,[ORG,GRN,BLU][k],{st:PAPER,lw:3});x.restore()}
+  const wa=eio(prog(R.t,.44,.82));
+  if(wa>0){
+    x.translate(R.x-210,R.y-110);
+    drawWindowUI(f,wa);
+  }
+  x.restore()}
+
+/* =====================================================================
+   窗口 UI（世界坐标：窗口 210,110 – 1710,970）
+   ===================================================================== */
+const KCARDS=[[0,0,'客户反馈周报','运营',IND],[0,1,'修复登录超时','研发',ORG],[0,2,'Q4 预算复核','财务',YEL],[1,0,'新版定价页','设计',GRN],[1,1,'合同条款审阅','法务',BLU],[2,0,'官网改版上线','市场',GRN],[2,1,'客户回访 ×8','销售',IND]];
+const slotXY=(c,s)=>({x:456+c*424,y:262+s*140});
+function dragState(f){const A=slotXY(0,0),B=slotXY(1,2),C=slotXY(2,2);let p=A;
+  if(f>=244&&f<270)p={x:mix(A.x,B.x,eio(prog(f,244,270))),y:mix(A.y,B.y,eio(prog(f,244,270)))};else if(f>=270&&f<280)p=B;else if(f>=280){const t=eio(prog(f,280,304));p={x:mix(B.x,C.x,t),y:mix(B.y,C.y,t)}}
+  const lift=Math.max(prog(f,240,248)*(1-prog(f,270,276)),prog(f,278,284)*(1-prog(f,302,308)));return{x:p.x,y:p.y,lift}}
+function kcard(px,py,title,tag,col,o={}){x.save();x.globalAlpha*=o.a==null?1:o.a;x.translate(px+184,py+59);x.rotate(o.rot||0);x.scale(o.sc||1,o.sc||1);x.translate(-184,-59);
+  box(0,0,368,118,16,'#fff',{sh:o.lift?44:10,sy:o.lift?22:3,shc:o.lift?'rgba(40,30,160,.35)':'rgba(30,35,80,.12)'});
+  txt(title,22,36,26,INK);box(22,70,70,28,14,col,{a:.16});txt(tag,57,85,18,col,{al:'center'});box(120,80,150,8,4,LINE);box(120,80,150*(o.pg==null?.5:o.pg),8,4,col);circ(332,82,16,col,{a:.85});
+  if(o.done){circ(332,82,16+o.done*0,GRN);x.save();x.strokeStyle='#fff';x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(324,82);x.lineTo(330,88);x.lineTo(341,76);x.stroke();x.restore()}x.restore()}
+function drawWindowUI(f,a){x.save();x.globalAlpha*=a;
+  x.fillStyle='#fff';x.fillRect(210,110,190,860);x.fillStyle=LINE;x.fillRect(400,110,2,860);
+  circ(250,160,17,null,{st:IND,lw:7});circ(250+Math.cos(f*.15)*17,160+Math.sin(f*.15)*17,4.5,IND2);txt('Pulse',282,160,32,INK);
+  [['收件箱',0],['我的任务',1],['项目',2],['报告',3],['团队',4]].forEach(([l,i])=>{const y=232+i*62;if(i===1)box(222,y,166,48,14,IND,{a:.12});box(236,y+12,24,24,8,i===1?IND:'#C9CEE0');txt(l,274,y+25,24,i===1?IND:GR,{w:700})});
+  txt('本周冲刺',440,152,38,INK);box(1120,130,260,44,22,PAPER);txt('搜索任务…',1146,152,20,GR,{w:600});for(let k=0;k<3;k++)circ(1450+k*36,152,20,[ORG,GRN,BLU][k],{st:'#fff',lw:4});
+  /* 看板 */
+  const dimK=1-.65*prog(f,380,420);
+  const COLN=['待办','进行中','已完成'],ds=dragState(f);
+  const base=[4,3,12],cnt=[base[0]-(f>=246?1:0),base[1]+(f>=270?1:0)-(f>=300?1:0),base[2]+(f>=300?1:0)];
+  x.save();x.globalAlpha*=dimK;
+  for(let c=0;c<3;c++){const cx0=440+c*424,hi=c===1?prog(f,250,262)*(1-prog(f,274,282)):c===2?prog(f,284,296)*(1-prog(f,304,312)):0;
+    box(cx0,200,400,620,22,'#ECEEF6',{st:hi>0?`rgba(91,75,255,${.8*hi})`:null,lw:4});
+    const hp=prog(f,198+c*4,214+c*4);x.save();x.globalAlpha*=hp;txt(COLN[c],cx0+24,236,26,INK);const pp=(c===2&&f>=300&&f<316)?1+.5*Math.sin(prog(f,300,316)*Math.PI):1;
+    x.save();x.translate(cx0+150,236);x.scale(pp,pp);box(-20,-17,40,34,17,c===2?GRN:IND,{a:.18});txt(String(cnt[c]),0,1,20,c===2?GRN:IND,{al:'center'});x.restore();x.restore()}
+  const ph=prog(f,246,252)*(1-prog(f,268,280));if(ph>0)box(456,262,368,118,16,null,{st:IND,lw:3,dash:[12,10],a:ph*.7});
+  KCARDS.forEach((k,idx)=>{const t0=206+idx*4,p=ob(prog(f,t0,t0+16)),al=prog(f,t0,t0+8);if(al<=0)return;
+    if(idx===0){const px=ds.x,py=ds.y+(1-p)*50;kcard(px,py,k[2],k[3],k[4],{a:al,sc:1+.05*ds.lift,rot:.03*ds.lift,lift:ds.lift,pg:mix(.3,1,prog(f,244,304)),done:f>=300?1:0});return}
+    const s=slotXY(k[0],k[1]);kcard(s.x,s.y+(1-p)*50,k[2],k[3],k[4],{a:al,pg:.25+hash(idx)*.6})});
+  /* 完成对勾爆开 */
+  if(f>=300&&f<326){const p=prog(f,300,326),C=slotXY(2,2);circ(C.x+332,C.y+82,mix(16,110,eo(p)),null,{st:GRN,lw:6*(1-p),a:1-p});for(let k=0;k<10;k++){const an=k/10*Math.PI*2,r0=mix(24,100,eo(p)),r1=r0+22*(1-p);x.save();x.globalAlpha=1-p;x.strokeStyle=k%2?YEL:GRN;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(C.x+332+Math.cos(an)*r0,C.y+82+Math.sin(an)*r0);x.lineTo(C.x+332+Math.cos(an)*r1,C.y+82+Math.sin(an)*r1);x.stroke();x.restore()}}
+  x.restore();
+  drawComposer(f);
+  /* 光标 */
+  let cp=null;if(f>=228&&f<322){if(f<244){const t=eio(prog(f,228,244)),A=slotXY(0,0);cp={x:mix(1500,A.x+150,t),y:mix(1020,A.y+60,t)}}else if(f<304)cp={x:ds.x+150,y:ds.y+60};else{const t=eio(prog(f,304,318)),C=slotXY(2,2);cp={x:mix(C.x+150,700,t),y:mix(C.y+60,895,t)}}
+    cursor(cp.x,cp.y,1-prog(f,316,322))}
+  if(f>=352&&f<378){
+    const p=eo(prog(f,352,366));
+    cursor(mix(1550,1502,p),mix(977,899,p),prog(f,352,359)*(1-prog(f,369,378)));
+  }
+  x.restore()}
+const PROMPT='整理本周客户反馈，生成周报';
+function drawComposer(f){const foc=prog(f,306,318),sent=f>=378;
+  const glow=foc*(1-prog(f,376,392));
+  box(480,850,1080,90,28,'#fff',{sh:30,sy:10,shc:'rgba(40,30,160,.22)',st:glow>0?`rgba(91,75,255,${glow})`:LINE,lw:3});
+  /* 星芒 */ x.save();x.translate(522,895);x.rotate(f*.02);x.fillStyle=IND;x.beginPath();for(let k=0;k<8;k++){const r=k%2?7:17,a=k/8*Math.PI*2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.restore();
+  const n=PROMPT.length,ch=Math.floor(prog(f,318,350)*n+.0001);
+  if(f<318)txt('告诉 Pulse 你要做什么…',560,895,30,'#B3B8CC',{w:600});
+  else if(!sent){const s=PROMPT.slice(0,ch);txt(s,560,895,30,INK,{w:700});if(f<366&&(Math.floor(f/5)%2===0||ch<n)){x.fillStyle=IND;x.fillRect(562+tw(s,30,700),874,3,42)}}
+  const sp=f<366?1:f<372?mix(1,.86,prog(f,366,372)):mix(.86,1,ob(prog(f,372,382)));
+  x.save();x.translate(1500,895);x.scale(sp,sp);circ(0,0,30,IND);x.strokeStyle='#fff';x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(-10,0);x.lineTo(10,0);x.moveTo(2,-9);x.lineTo(11,0);x.lineTo(2,9);x.stroke();x.restore();
+  if(f>=368&&f<398){const p=prog(f,368,398);circ(1500,895,mix(30,150,eo(p)),null,{st:IND,lw:6*(1-p),a:1-p})}}
+
+/* =====================================================================
+   结果报告（提示词气泡 → 报告卡，同一逻辑对象）
+   ===================================================================== */
+const RC={x:440,y:200,w:1248,h:620};
+const RECS=['读取 482 条客户反馈','归类 6 个主题','识别 3 个高风险客户','生成周报草稿'],SCAT=[[636,378],[1098,542],[622,584],[1112,352]];
+const RECEIPT_IN=[422,440,444,448];
+const CD=[.2,.28,.25,.4,.52,.6,.78,.9],chartPt=i=>({x:940+i*94.3,y:730-CD[i]*300});
+function drawReport(f,showBadge=true){if(f<378)return;
+  const t=eio(prog(f,378,432)),grow=eio(prog(f,382,432)),lift=prog(f,378,391);
+  const bx=mix(500,RC.x,t),by=mix(862,RC.y,t),bw=mix(620,RC.w,grow),bh=mix(66,RC.h,grow),br=mix(22,26,t);
+  box(bx,by,bw,bh,br,'#fff',{a:lift,sh:mix(10,60,t),sy:mix(3,26,t),shc:'rgba(10,10,60,.35)'});
+  /* 提示词：从输入条位置飞到卡顶 chip 位置（同一串文字） */
+  const tx=mix(560,512,t),ty=mix(895,251,t),ts=mix(30,26,t),tag=eo(prog(f,378,418));
+  box(tx-44,ty-25,tw(PROMPT,ts,700)+60,50,25,'#EEF0FF',{a:tag});
+  circ(tx-22,ty,8,IND,{a:tag});
+  const inkToInd=`rgb(${mix(22,91,tag)},${mix(26,75,tag)},${mix(43,255,tag)})`;
+  txt(PROMPT,tx,ty,ts,inkToInd,{w:700});
+  if(f<RECEIPT_IN[0])return;
+  x.save();rr(bx,by,bw,bh,br);x.clip();
+  txt('处理回执',472,330,22,GR,{a:prog(f,470,486)});
+  RECS.forEach((r,i)=>{const a0=RECEIPT_IN[i],pop=ob(prog(f,a0,a0+14)),g=eio(prog(f,456+i*4,482+i*4)),fl=1-g;if(pop<=0)return;
+    const sx=SCAT[i][0]+Math.sin(f*.1+i*2)*10*fl,sy=SCAT[i][1]+Math.cos(f*.08+i)*10*fl,px=mix(sx,472,g),py=mix(sy,360+i*86,g);
+    x.save();x.translate(px+190,py+33);x.scale(pop,pop);x.translate(-190,-33);box(0,0,380,66,18,'#F3F4FB',{sh:fl*24,st:LINE,lw:2});circ(36,33,15,GRN);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(29,33);x.lineTo(35,39);x.lineTo(44,27);x.stroke();x.restore();txt(r,66,34,24,INK,{w:700});x.restore()});
+  /* 图表面板 */
+  const ps=eo(prog(f,488,510)),ox=(1-ps)*300;
+  if(ps>0){x.save();x.globalAlpha*=ps;x.translate(ox,0);
+    box(900,290,740,470,24,'#F7F8FC',{st:LINE,lw:2});txt('客户满意度 · 近 8 周',932,338,26,INK);
+    for(let k=0;k<4;k++){x.fillStyle=LINE;x.fillRect(940,430+k*100,660,2)}
+    const lp=prog(f,504,534),seg=lp*7;
+    const pts=[];for(let i=0;i<8;i++)pts.push(chartPt(i));
+    x.save();x.beginPath();x.moveTo(pts[0].x,730);let last=pts[0];x.lineTo(pts[0].x,pts[0].y);
+    for(let i=1;i<8;i++){const s=cl(seg-(i-1));if(s<=0)break;const px=mix(pts[i-1].x,pts[i].x,s),py=mix(pts[i-1].y,pts[i].y,s);x.lineTo(px,py);last={x:px,y:py}}
+    x.lineTo(last.x,730);x.closePath();const g=x.createLinearGradient(0,430,0,730);g.addColorStop(0,'rgba(91,75,255,.35)');g.addColorStop(1,'rgba(91,75,255,0)');x.fillStyle=g;x.fill();x.restore();
+    x.save();x.strokeStyle=IND;x.lineWidth=8;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(pts[0].x,pts[0].y);for(let i=1;i<8;i++){const s=cl(seg-(i-1));if(s<=0)break;x.lineTo(mix(pts[i-1].x,pts[i].x,s),mix(pts[i-1].y,pts[i].y,s))}x.stroke();x.restore();
+    for(let i=0;i<8;i++){const s=ob(prog(seg,i-.15,i+.15));if(s>0)circ(pts[i].x,pts[i].y,10*s,'#fff',{st:IND,lw:5})}
+    x.restore()}
+  x.restore();
+  /* 数字胶囊 */
+  const pp=ob(prog(f,530,544));
+  if(pp>0){const L=chartPt(7);x.save();x.strokeStyle=IND;x.globalAlpha*=pp;x.lineWidth=3;x.setLineDash([6,8]);x.beginPath();x.moveTo(PC.x+80,PC.y+40);x.lineTo(L.x,L.y-10);x.stroke();x.restore();
+    if(showBadge){x.save();x.translate(PC.x,PC.y);x.scale(pp,pp);box(-100,-40,200,80,40,IND,{sh:30,shc:'rgba(91,75,255,.5)'});txt('+86%',0,0,56,'#fff',{al:'center'});x.restore()}}}
+
+/* =====================================================================
+   S1 钩子（远景）：10 条通知满天飞 → 开始被吸入
+   ===================================================================== */
+function shotHook(x,f){bgDark(f);
+  const ta=1-eio(prog(f,63,79));
+  x.save();x.globalAlpha=ta;wipeTxt('消息满天飞，',960,470,150,'#fff',prog(f,10,34));wipeTxt('任务总在落单',960,640,150,ORG,prog(f,20,44));x.restore();
+  x.save();applyCam(f);for(let i=0;i<10;i++)drawChip(i,f);x.restore()}
+
+/* S2 汇聚（中景）：通知被吸入 → 任务卡弹出 → 卡片开始展开 */
+function shotGather(x,f){bgDark(f);
+  x.save();applyCam(f);for(let i=0;i<10;i++)drawChip(i,f);drawCard(f);x.restore();
+  const exit=eio(prog(f,150,170)),p=eo(prog(f,119,138));
+  x.save();x.globalAlpha=1-exit;x.translate(0,-exit*60);wipeTxt('一个入口，',960,276,96,'#fff',p);wipeTxt('接住所有',960,388,96,IND2,eo(prog(f,126,145)));x.restore()}
+
+/* S3 产品（中近景）：卡片扩成窗口 → 看板卡片入场、拖拽完成 */
+function shotProduct(x,f){bgDark(f);x.save();applyCam(f);drawCard(f);x.restore();
+  x.save();x.globalAlpha=prog(f,236,250)*(1-eio(prog(f,282,294)));
+  box(1060,985,420,56,28,'rgba(91,75,255,.95)');txt('拖一下，进度同步全员',1270,1013,26,'#fff',{al:'center'});x.restore()}
+
+/* S4 输入（推近→特写）：相机推入输入条；点发送，提示词变气泡 */
+function shotCompose(x,f){bgDark(f);x.save();applyCam(f);drawCard(f);drawReport(f);x.restore();
+  const p=eo(prog(f,323,337)),a=1-eio(prog(f,358,369));
+  if(p>0&&a>0){x.save();x.globalAlpha=a;wipeTxt('说一句话，Pulse 去办',960,926,58,'#fff',p);x.restore()}}
+
+/* S5 报告特写：同一个胶囊从图表浮层接管整幅画面。 */
+function shotResult(x,f){
+  bgDark(f);
+  x.save();
+  const c=applyCam(f);
+  drawCard(f);
+  drawReport(f,f<548);
+  x.restore();
+
+  if(f>=548){
+    const e=eio(prog(f,548,568));
+    const sx=W/2+(PC.x-c.cx)*c.z, sy=H/2+(PC.y-c.cy)*c.z;
+    const left=mix(sx-100*c.z,0,e), right=mix(sx+100*c.z,W,e);
+    const top=mix(sy-40*c.z,0,e), bottom=mix(sy+40*c.z,H,e);
+    box(left,top,right-left,bottom-top,40*c.z*(1-e),IND,
+        {sh:30*(1-e),sy:10*(1-e),shc:'rgba(91,75,255,.5)'});
+    x.save();
+    x.translate(sx,sy);
+    x.scale(c.z,c.z);
+    txt('+86%',0,0,56,'#fff',{al:'center'});
+    x.restore();
+  }
+
+  const a=prog(f,432,446)*(1-prog(f,470,484));
+  if(a>0){
+    x.save();
+    x.globalAlpha=a;
+    box(660,990,600,56,28,'rgba(91,75,255,.95)');
+    txt('结果，同一句话接上',960,1018,26,'#fff',{al:'center'});
+    x.restore();
+  }
+}
+
+/* S6 大数：两次横甩之间留出读数停顿，第二次减速后保留余速。 */
+const METRIC_X=[960,2460,3960], METRIC_DRIFT=3.25, READ_DRIFT=46;
+const metricEase=t=>t*t*t*(10+t*(-15+6*t));
+const metricEaseSpeed=t=>30*t*t*(1-t)*(1-t);
+
+function metricCamera(f){
+  const a=prog(f,592,632), b=prog(f,660,691);
+  const read=prog(f,624,669);
+  const ramp=prog(f,677,694);
+  const coastTime=Math.max(0,f-694)+17*ramp*ramp*ramp*(1-ramp/2);
+  const firstTravel=METRIC_X[1]-METRIC_X[0];
+  const secondTravel=METRIC_X[2]-METRIC_X[1]-READ_DRIFT-METRIC_DRIFT*(720-694+8.5);
+  return {
+    cx:METRIC_X[0]+firstTravel*metricEase(a)+READ_DRIFT*metricEase(read)+secondTravel*metricEase(b)+METRIC_DRIFT*coastTime,
+    speed:firstTravel*metricEaseSpeed(a)/40+READ_DRIFT*metricEaseSpeed(read)/45+secondTravel*metricEaseSpeed(b)/31+
+          METRIC_DRIFT*ramp*ramp*(3-2*ramp)
+  };
+}
+
+function metricCaption(title,detail,cx,cy,enter,leave=0,align='center'){
+  if(enter<=0||leave>=1)return;
+  x.save();
+  x.beginPath();
+  x.rect(align==='center'?cx-420:cx-12,cy-52,840,158);
+  x.clip();
+  x.translate(0,164*(1-enter-leave));
+  txt(title,cx,cy,62,'#fff',{al:align});
+  if(detail)txt(detail,cx,cy+72,34,'rgba(255,255,255,.78)',{al:align,w:600});
+  x.restore();
+}
+
+function ringGlyph(f,r,lw){
+  circ(0,0,r,null,{st:'#fff',lw});
+  const a=f*.15;
+  circ(Math.cos(a)*r,Math.sin(a)*r,lw*.42,'#FFD66B');
+}
+
+function shotNumbers(x,f){
+  const {cx,speed}=metricCamera(f);
+  bgInd(f,cx);
+
+  /* 只在扫镜峰段拉出速度线，读数时让背景退下去。 */
+  const trail=prog(speed,13,68);
+  if(trail>0){
+    x.save();
+    x.globalAlpha=trail*.35;
+    x.strokeStyle='#fff';
+    x.lineWidth=3;
+    x.beginPath();
+    const wrap=W*1.6;
+    for(let k=0;k<12;k++){
+      const y=hash(k)*H;
+      const offset=hash(k+9)*wrap-cx*(1.1+hash(k+2));
+      const px=((offset%wrap)+wrap)%wrap-W*.42;
+      x.moveTo(px,y);
+      x.lineTo(px+speed*(4+hash(k+5)*4),y);
+    }
+    x.stroke();
+    x.restore();
+  }
+
+  x.save();
+  x.translate(W/2-cx,0);
+  const [first,second,third]=METRIC_X;
+  x.save();
+  x.translate(first,H/2);
+  x.scale(Z6,Z6);
+  txt('+86%',0,0,56,'#fff',{al:'center'});
+  x.restore();
+  metricCaption('客户满意度平均提升','',first,754,eo(prog(f,572,584)));
+
+  txt('3×',second-210,544,320,'#fff',{al:'center'});
+  metricCaption('响应速度','从小时到分钟',second+82,516,eo(prog(f,619,633)),ei(prog(f,660,671)),'left');
+
+  x.save();
+  x.translate(third,H/2);
+  ringGlyph(f,120,46);
+  x.restore();
+  metricCaption('漏单','自动提醒、自动跟进',third,754,eo(prog(f,680,694)),ei(prog(f,710,720)));
+  x.restore();
+}
+
+/* S7 字标：0 的圆心、线宽、轨道和横向余速接过上一镜。 */
+function shotEnd(x,f){
+  const lf=f-720;
+  const coast=prog(lf,0,24), coastEnd=METRIC_DRIFT*24/3;
+  const offset=coastEnd*eo(coast);
+  bgInd(f,METRIC_X[2]+offset);
+
+  const logo=metricEase(prog(lf,0,31));
+  const ringSize=metricEase(prog(lf,0,24));
+  const r=mix(120,84,ringSize), lw=mix(46,22,ringSize);
+  const gap=34, wordWidth=tw('Pulse',190);
+  const targetX=(W-gap-wordWidth)/2;
+  const rx=W/2-offset+(targetX-W/2+coastEnd)*logo;
+  const ry=mix(H/2,470,logo);
+
+  if(AMB){
+    for(let k=0;k<5;k++){
+      const start=8+k*28;
+      const p=prog(lf,start,start+142), a=prog(lf,start,start+8)*(1-p);
+      if(a>0)circ(rx,ry,mix(r,1100,eo(p)),null,{st:'#fff',lw:3,a:.24*a});
+    }
+  }
+
+  x.save();
+  x.translate(rx,ry);
+  ringGlyph(f,r,lw);
+  x.restore();
+
+  const wordX=rx+r+lw/2+gap;
+  wipe(eo(prog(lf,12,34)),wordX-8,ry-112,wordWidth+16,224,
+       ()=>txt('Pulse',wordX,ry+4,190,'#fff'));
+
+  const w1=tw('让每件任务，',72), w2=tw('落地有声',72), l=(W-w1-w2-10)/2;
+  wipe(prog(lf,46,66),l-12,660-72,w1+24,144,()=>txt('让每件任务，',l,660,72,'#fff'));
+  wipe(prog(lf,58,76),l+w1+10-12,660-72,w2+24,144,()=>txt('落地有声',l+w1+10,660,72,'#FFD66B'));
+
+  const cp=ob(prog(lf,84,104));
+  if(cp>0){
+    x.save();
+    x.translate(960,820);
+    x.scale(cp,cp);
+    box(-240,-54,480,108,54,'#fff',{sh:44,shc:'rgba(10,0,80,.45)'});
+    if(lf>104){
+      x.save();
+      rr(-240,-54,480,108,54);
+      x.clip();
+      const sh=(lf-104)%48/48*820-410;
+      const g=x.createLinearGradient(sh-80,0,sh+80,0);
+      g.addColorStop(0,'rgba(139,123,255,0)');
+      g.addColorStop(.5,'rgba(139,123,255,.45)');
+      g.addColorStop(1,'rgba(139,123,255,0)');
+      x.fillStyle=g;
+      x.fillRect(-240,-54,480,108);
+      x.restore();
+    }
+    txt('免费试用 Pulse',-40,3,40,IND,{al:'center'});
+    x.save();
+    x.translate(150+Math.sin(lf*.25)*6,3);
+    x.strokeStyle=IND;
+    x.lineWidth=7;
+    x.lineCap='round';
+    x.lineJoin='round';
+    x.beginPath();
+    x.moveTo(-18,0);
+    x.lineTo(18,0);
+    x.lineTo(5,-13);
+    x.moveTo(18,0);
+    x.lineTo(5,13);
+    x.stroke();
+    x.restore();
+    x.restore();
+  }
+  txt('无需信用卡 · 5 分钟上手',960,930,30,'#fff',{al:'center',w:600,a:.75*prog(lf,104,124)});
+}
+
+/* =====================================================================
+   分派：f = s×30，按帧区间
+   ===================================================================== */
+function draw(s){const f=cl(s*FPS,0,TOTAL-1e-3);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.shadowColor='transparent';x.setLineDash([]);
+  if(f>=  0&&f< 80)shotHook(x,f);
+  if(f>= 80&&f<170)shotGather(x,f);
+  if(f>=170&&f<310)shotProduct(x,f);
+  if(f>=310&&f<420)shotCompose(x,f);
+  if(f>=420&&f<568)shotResult(x,f);
+  if(f>=568&&f<720)shotNumbers(x,f);
+  if(f>=720&&f<870)shotEnd(x,f)}
+window.__frame=fr=>draw(fr/FPS);   /* 输入：帧号（可为小数） */
+
+/* =====================================================================
+   Web Audio 合成（零外部音频）：事件表 CUES（秒），startAudio(t0) 从 t0 起排程
+   ===================================================================== */
+let AC=null,master=null,noiseBuf=null;const CUES=[];
+function ensureAC(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,n,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume()}
+function osc(type,f0,f1,at,dur,pk,att=.005){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,at+dur);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(pk,at+att);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.05)}
+function nz(at,dur,pk,o={}){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const fl=AC.createBiquadFilter();fl.type=o.type||'bandpass';fl.Q.value=o.q||1;fl.frequency.setValueAtTime(o.f0||1000,at);if(o.f1)fl.frequency.exponentialRampToValueAtTime(o.f1,at+dur);const g=AC.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(pk,at+Math.max(.005,o.att==null?dur*.5:o.att));g.gain.exponentialRampToValueAtTime(.0001,at+dur);s.connect(fl);fl.connect(g);g.connect(master);s.start(at,0);s.stop(at+dur+.05)}
+const cue=(t,fn)=>CUES.push({t,fn});
+const tick=(t,fq=1400,v=.12)=>cue(t,a=>{osc('square',fq,fq*.6,a,.05,v*.6);osc('sine',fq*2,fq,a,.06,v*.5)});
+const whoosh=(t,d,v=.25,f0=300,f1=3500)=>cue(t,a=>nz(a,d,v,{type:'bandpass',f0,f1,q:.9,att:d*.6}));
+const kick=(t,v=.5)=>cue(t,a=>{osc('sine',150,45,a,.2,v);});
+const hat=(t,v=.06)=>cue(t,a=>nz(a,.05,v,{type:'highpass',f0:7000,att:.003}));
+const bell=(t,fq,v=.18,d=1.2)=>cue(t,a=>{osc('sine',fq,fq,a,d,v,.004);osc('sine',fq*2.01,fq*2.01,a,d*.6,v*.35,.004)});
+const boom=(t,v=.6)=>cue(t,a=>{osc('sine',90,30,a,.9,v);nz(a,.7,v*.5,{type:'lowpass',f0:900,f1:90,att:.01})});
+(function build(){
+  /* S1 通知轰炸：10 声错落提示音 + 标题重击 */
+  for(let i=0;i<10;i++)tick(i*3/30+.02,[1500,1900,1250,1700,1350,2100,1600,1800,1450,1950][i],.14);
+  boom(.45,.4);whoosh(1.7,2.0,.3,200,4200);
+  /* S2 吸入 → 弹出 */
+  for(let k=0;k<5;k++)tick(2.9+k*.15,900+k*220,.1);
+  boom(3.6,.6);bell(3.7,659.3,.22);bell(3.76,830.6,.2);bell(3.83,987.8,.2);whoosh(5.15,1.9,.3,250,3800);
+  /* 节拍：卡点后开始 120bpm 四拍底鼓；7s 起加 hi-hat；低音按 2s 一和弦 */
+  for(let t=3.73;t<28.2;t+=.5)kick(t,.42);
+  for(let t=7.25;t<28;t+=.5)hat(t,.05);
+  [55,43.65,65.4,49].forEach((fq,i)=>{for(let t=3.73+i*2;t<28;t+=8)cue(t,a=>{osc('triangle',fq,fq,a,1.9,.22,.02)})});
+  /* S3 看板入场/拖拽/完成 */
+  for(let i=0;i<7;i++)tick((206+i*4)/30,1100+i*90,.09);
+  whoosh(8.1,.9,.2,500,2500);tick(9.0,700,.2);whoosh(9.3,.8,.2,500,2500);
+  bell(10.03,784,.25);bell(10.1,1046.5,.22);bell(10.18,1318.5,.2);
+  /* S4 打字、发送、气泡飞行 */
+  for(let i=0;i<13;i++)tick((318+i*2.5)/30,1700+hash(i)*600,.07);
+  whoosh(10.3,1.1,.25,300,2800);cue(12.2,a=>{osc('sine',500,1500,a,.25,.28)});whoosh(12.55,1.5,.28,300,5000);
+  /* S5 回执、图表琶音、胶囊、遮挡 */
+  RECEIPT_IN.forEach((f,i)=>tick(f/30,1300+i*180,.1));
+  whoosh(15.2,.9,.2,400,3000);
+  [523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5].forEach((fq,i)=>bell((504+i*4)/30,fq,.17,.5));
+  bell(17.8,1568,.3,1.4);whoosh(18.2,.7,.35,200,6000);boom(18.93,.75);
+  /* S6 横摇 */
+  whoosh(19.7,.9,.3,300,4500);boom(21.2,.55);whoosh(22.0,.9,.3,300,4500);
+  /* S7 logo */
+  boom(24.0,.7);[523.3,659.3,784,1046.5].forEach((fq,i)=>bell(24.05+i*.02,fq,.2,2.4));whoosh(24.5,.6,.2,500,3500);
+  tick(25.6,1500,.12);tick(26.0,1800,.12);bell(26.8,1318.5,.25,1.4);bell(26.9,1760,.2,1.6);
+})();
+function startAudio(t0){stopAudio();ensureAC();master=AC.createGain();master.gain.value=.8;const cp=AC.createDynamicsCompressor();master.connect(cp);cp.connect(AC.destination);
+  const base=AC.currentTime+.06;for(const c of CUES){if(c.t<t0-.001)continue;try{c.fn(base+(c.t-t0))}catch(e){}}
+  const fo=base+(DUR-.9-t0);if(fo>base){master.gain.setValueAtTime(.8,fo);master.gain.linearRampToValueAtTime(.0001,fo+.9)}}
+function stopAudio(){if(master){const m=master;try{m.gain.cancelScheduledValues(0);m.gain.setValueAtTime(0,AC.currentTime)}catch(e){}setTimeout(()=>{try{m.disconnect()}catch(e){}},120);master=null}}
+
+/* =====================================================================
+   播放控制条：播放/暂停、seek、声音开关、时间码；rAF 驱动
+   ===================================================================== */
+const seek=document.getElementById('seek'),label=document.getElementById('time'),playBtn=document.getElementById('play'),snd=document.getElementById('snd');
+seek.max=DUR;let t=0,on=true,last=performance.now();
+const tc=s=>{const f=Math.floor(s*FPS);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+String(f%FPS).padStart(2,'0')};
+function syncAudio(){stopAudio();if(on&&snd.checked)startAudio(t)}
+function show(){draw(t);seek.value=t;label.textContent=tc(t)+' / '+tc(DUR)+'  f'+Math.floor(t*FPS)}
+playBtn.onclick=()=>{on=!on;playBtn.textContent=on?'暂停':'播放';last=performance.now();syncAudio()};
+seek.oninput=()=>{t=+seek.value;show();syncAudio()};
+snd.onchange=()=>{if(snd.checked)ensureAC();syncAudio()};
+document.addEventListener('pointerdown',e=>{if(e.target===seek||e.target===playBtn||e.target===snd)return;if(!AC&&snd.checked){ensureAC();syncAudio()}},{once:false});
+function tickLoop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on){t+=dt;if(t>=DUR){t=0;syncAudio()}show()}requestAnimationFrame(tickLoop)}
+const H0=location.hash;if(/bare/.test(H0))document.body.classList.add('bare');
+const mT=/t=([\d.]+)/.exec(H0);
+if(mT){t=+mT[1];on=false;playBtn.textContent='播放';show()}else{show();requestAnimationFrame(tickLoop)}
+
+/* =====================================================================
+   自测钩子（#measure）：静止占比 + 确定性；不影响播放
+   ===================================================================== */
+async function runMeasure(){
+  const sw=480,sh=270,sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const g=sc.getContext('2d',{willReadFrequently:true});
+  const grab=f=>{__frame(f);g.drawImage(cv,0,0,sw,sh);return g.getImageData(0,0,sw,sh).data};
+  const ratios=(label)=>{const r=[];let prev=grab(0);for(let f=1;f<TOTAL;f++){const d=grab(f);let n=0;for(let i=0;i<d.length;i+=4){if(Math.max(Math.abs(d[i]-prev[i]),Math.abs(d[i+1]-prev[i+1]),Math.abs(d[i+2]-prev[i+2]))>12)n++}r.push(n/(sw*sh));prev=d}return r};
+  const stat=r=>{const TH=.003;let still=0,run=0,mx=0;const runs=[];r.forEach(v=>{if(v<TH){still++;run++}else{if(run)runs.push(run);run=0}});if(run)runs.push(run);mx=Math.max(0,...runs);
+    const perSec=[];for(let s=0;s<29;s++){let a=0;for(let k=0;k<30;k++)a+=r[Math.min(r.length-1,s*30+k)];perSec.push(+(a/30*100).toFixed(2))}
+    return{frames:r.length,stillFrames:still,stillPct:+(still/r.length*100).toFixed(2),longestStillFrames:mx,longestStillSec:+(mx/30).toFixed(2),meanMovingPct:+(r.reduce((a,b)=>a+b,0)/r.length*100).toFixed(2),perSecMovingPct:perSec,stillFrameList:r.map((v,i)=>v<TH?i+1:null).filter(v=>v!=null)}};
+  AMB=1;const all=stat(ratios());AMB=0;const noamb=stat(ratios());AMB=1;
+  /* 确定性 */
+  const cmp=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])n++;return n/(a.length/4)};
+  const A1=grab(400).slice(),_=grab(700),A2=grab(400).slice(),A3=grab(400).slice();
+  for(let f=0;f<=400;f+=13)grab(f);const A4=grab(400).slice();   /* 不同历史步进后到达同一帧 */
+  const diffMoments=cmp(grab(120),grab(480));
+  return{all:all,noAmbient:noamb,determinism:{seekAfterOtherFrame:cmp(A1,A2),repeatSame:cmp(A2,A3),differentHistory:cmp(A1,A4),twoDifferentMomentsDiffPct:+(diffMoments*100).toFixed(2)}}}
+if(/measure/.test(H0)){on=false;window.addEventListener('load',()=>setTimeout(async()=>{const o=document.createElement('pre');o.id='out';o.textContent='running';document.body.appendChild(o);try{o.textContent=JSON.stringify(await runMeasure())}catch(e){o.textContent='ERR '+e.stack}},50))}
+</script>
+</html>

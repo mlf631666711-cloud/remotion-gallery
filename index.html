@@ -111,14 +111,6 @@
   .links a:hover{color:var(--gold); border-color:var(--gold);}
   .links a.lead{color:var(--ink); border-color:#3a4257;}
 
-  /* 占位卡：告诉来访的人「这是个还在长的作品集」 */
-  .soon{
-    display:grid; place-items:center; text-align:center; min-height:260px;
-    border:1px dashed #262b3d; border-radius:14px; color:var(--dim2); padding:28px;
-  }
-  .soon b{display:block; color:var(--dim); font-size:13px; font-weight:600; letter-spacing:.03em; margin-bottom:7px;}
-  .soon small{font-size:11.5px; letter-spacing:.05em;}
-
   footer{
     margin-top:56px; padding-top:22px; border-top:1px solid var(--line);
     text-align:center; color:var(--dim2); font-size:11.5px; line-height:1.95; letter-spacing:.03em;
@@ -162,16 +154,29 @@
       </div>
     </article>
 
-    <div class="soon">
-      <div>
-        <b>更多作品陆续加入</b>
-        <small>MORE DEMOS COMING SOON</small>
+    <!-- ===== 作品 02 ===== -->
+    <article class="card">
+      <a class="thumb" href="demos/pulse-mg-promo/" aria-label="观看：Pulse · 29 秒 MG 宣传片">
+        <img src="demos/pulse-mg-promo/thumb.png" alt="Pulse 产品界面：看板与一句话输入条" />
+        <span class="idx">02</span>
+        <span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19 12z"/></svg></span>
+      </a>
+      <div class="body">
+        <h2>Pulse · 29 秒 MG 宣传片</h2>
+        <div class="en">PULSE · A 29-SECOND MG PROMO</div>
+        <p>七个镜头一条线：消息满天飞 → 一句话生成周报 → 数据收束到字标。整片只有一个 canvas，音效与配乐由 Web Audio 现场合成，没有一个素材文件。</p>
+        <div class="tags"><span>MG 宣传片</span><span>单 canvas</span><span>Web Audio</span><span>29s</span></div>
+        <div class="links">
+          <a class="lead" href="demos/pulse-mg-promo/pulse-mg-promo.html">▶ 即点即看</a>
+          <a href="demos/pulse-mg-promo/">详情页</a>
+          <a href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/pulse-mg-promo">源码</a>
+        </div>
       </div>
-    </div>
+    </article>
   </div>
 
   <footer>
-    每个作品都是独立目录：<code>demos/&lt;slug&gt;/</code> &nbsp;·&nbsp; 零依赖单文件 HTML + 成片 MP4<br />
+    每个作品都是独立目录：<code>demos/&lt;slug&gt;/</code> &nbsp;·&nbsp; 零依赖单文件 HTML，成片有就附、没有不凑<br />
     <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.md">中文说明</a> &nbsp;·&nbsp;
     <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.en.md">English</a> &nbsp;·&nbsp;
     <a href="https://github.com/mlf631666711-cloud/remotion-gallery">GitHub Repository</a>
