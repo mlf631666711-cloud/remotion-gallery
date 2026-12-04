@@ -17,6 +17,7 @@
 | 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | 10.4s | [▶ 播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | [目录](demos/mag7-market-cap-race/) |
 | 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [目录](demos/pulse-mg-promo/) |
 | 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [目录](demos/voice-to-animation/) |
+| 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [目录](demos/motion-library-promo/) |
 
 ## 目录结构
 
@@ -40,10 +41,16 @@
     │   ├── pulse-mg-promo.render.html   # 出片用：可逐帧 seek
     │   ├── preview.png             # 1920×1080 静帧
     │   └── thumb.png               # 960 宽卡片缩略图
-    └── voice-to-animation/         # 作品 03
+    ├── voice-to-animation/         # 作品 03
+    │   ├── index.html              # 详情页
+    │   ├── voice-to-animation.html # 主文件：双击即播，自带播放条
+    │   ├── voice-to-animation.render.html   # 出片用：可逐帧 seek
+    │   ├── preview.png             # 1920×1080 静帧
+    │   └── thumb.png               # 960 宽卡片缩略图
+    └── motion-library-promo/       # 作品 04
         ├── index.html              # 详情页
-        ├── voice-to-animation.html # 主文件：双击即播，自带播放条
-        ├── voice-to-animation.render.html   # 出片用：可逐帧 seek
+        ├── motion-library-promo.html # 主文件：自带分镜 / 倍速 / 音轨开关
+        ├── motion-library-promo.render.html   # 出片用：可逐帧 seek
         ├── preview.png             # 1920×1080 静帧
         └── thumb.png               # 960 宽卡片缩略图
 ```
@@ -163,6 +170,44 @@
 - **画布是 1.5 倍**：逻辑坐标按 1280×720 写，`ctx.setTransform(S,0,0,S,0,0)` 之后落在 1920×1080 上。改位置按逻辑值算，别按导出像素算。
 - **切点提前 30 毫秒**：`add()` 里 `const sh = s ? .03 : 0`，每段起点减 0.03 秒。听感是对的，但拿代码里的秒数去对时间轴，会差这一点。
 - **配乐在页面打开时就开烘**：`makeSong()` 走的是离线上下文，不需要用户手势，所以一进来就开始烘这 52 秒。烘完再点，0.1 秒内就开播；刚打开立刻点，会先看到「配乐生成中…」，几秒取决机器。
+
+---
+
+## 作品 04 · MG动画-动效库宣传
+
+**Motion library promo · 40.56 秒**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/>
+
+一支动效库的宣传片。开场一句「下一镜 怎么演」，问句被交给搜索框，边搜边展开——十二张动效卡并列摆开。然后穿进主卡，输入框展开成工作台，这组卡再换几个角度看：景深接力、切牌、横竖窗重排。中段是文字：光学推近、失焦显影、基线卷入，一张卡变出十二种文字效果。后半段把 HTML 复制出来发给 Agent，生成一个「字形现场」页面，最后三十六种动效铺成墙，收成「动效库」字标。
+
+40.56 秒，画面全部由一块 canvas 画出来。卡片是投影贴图：每张按网格切成三角形做仿射映射，侧过来也不糊，没有 CSS 3D，也没有预渲染帧。配乐和音效走两条独立总线，各自能关。
+
+> 以下提到的文件名都在 `demos/motion-library-promo/` 目录下。
+
+### 文件
+
+| 文件 | 说明 |
+|---|---|
+| `motion-library-promo.html` | **主文件**。自包含单文件（零外部依赖），双击即播，自带播放条（分镜 / 倍速 / 配乐 / 音效 / 全屏） |
+| `motion-library-promo.render.html` | **出片版**。剥掉 rAF 与音频，只暴露 `window.__seek(t)` / `window.__duration` / `window.__frame(f)` |
+| `preview.png` | 静帧（t=3.0 的动效库窗口，详情页封面） |
+
+没有 mp4：配乐与音效是 Web Audio 现场合成的，静音成片没有意义。
+
+### 逐帧渲染成片
+
+```
+1. 用 Playwright/Puppeteer 打开 motion-library-promo.render.html（视口 1920×1080）
+2. 逐 t（t = i/30，i = 0…1216）执行 window.__seek(t)，截图
+3. ffmpeg -framerate 30 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+### 三个实现细节（改的时候别踩）
+
+- **片长是算出来的**：`DURATION = +(OUT + 31 - previous.outroStart).toFixed(2)`，得 40.56。改任何一段的长度，这行要跟着动，不然进度条、音轨和分镜表会互相错位。
+- **卡片不是 DOM**：每张卡按网格切成三角形做仿射映射（`triangle()` + `project()`），所以斜着摆也不糊。想改相机就改 `cam` 那几个参数，别去页面里找卡片元素。
+- **出片版不吃播放器**：`window.render(t)` 只按秒数画，同一个 t 两次像素一致。倍速、分镜跳转、两条音轨都在主文件里，出片版一律不留。
 
 ## 许可
 

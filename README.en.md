@@ -17,6 +17,7 @@ We build HTML animations. Each one is a single zero-dependency file: double-clic
 | 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | 10.4s | [▶ Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | [Folder](demos/mag7-market-cap-race/) |
 | 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [Folder](demos/pulse-mg-promo/) |
 | 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [Folder](demos/voice-to-animation/) |
+| 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [Folder](demos/motion-library-promo/) |
 
 ## Repository layout
 
@@ -40,10 +41,16 @@ We build HTML animations. Each one is a single zero-dependency file: double-clic
     │   ├── pulse-mg-promo.render.html   # Export build: frame-seekable
     │   ├── preview.png             # 1920×1080 still
     │   └── thumb.png               # 960px card thumbnail
-    └── voice-to-animation/         # Demo 03
+    ├── voice-to-animation/         # Demo 03
+    │   ├── index.html              # Detail page
+    │   ├── voice-to-animation.html # Main file: double-click to play, own control bar
+    │   ├── voice-to-animation.render.html   # Export build: frame-seekable
+    │   ├── preview.png             # 1920×1080 still
+    │   └── thumb.png               # 960px card thumbnail
+    └── motion-library-promo/       # Demo 04
         ├── index.html              # Detail page
-        ├── voice-to-animation.html # Main file: double-click to play, own control bar
-        ├── voice-to-animation.render.html   # Export build: frame-seekable
+        ├── motion-library-promo.html # Main file: shot list / speed / audio switches
+        ├── motion-library-promo.render.html   # Export build: frame-seekable
         ├── preview.png             # 1920×1080 still
         └── thumb.png               # 960px card thumbnail
 ```
@@ -163,6 +170,44 @@ No mp4: the score is baked once through `OfflineAudioContext` for the full 52 se
 - **The canvas draws at 1.5×.** Logical coordinates are 1280×720; after `ctx.setTransform(S,0,0,S,0,0)` you're drawing on 1920×1080. Move things in logical units, not export pixels.
 - **Cuts land 30 ms early.** `const sh = s ? .03 : 0` in `add()` pulls each segment's start back by 0.03 s. It sounds right; timing code against the on-screen seconds will be off by exactly that.
 - **The score bakes as soon as the page opens.** `makeSong()` renders offline, so it needs no gesture: the 52-second buffer starts rendering on load. Click after it finishes and playback starts in about 0.1 s. Click right away and you'll see "配乐生成中…" for a few seconds, depending on the machine.
+
+---
+
+## Demo 04 · MG动画-动效库宣传
+
+**Motion library promo · 40.56 seconds**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/>
+
+A promo for a motion library. It opens on "next shot: how do we play it?", hands the question to a search box, and fans out twelve effect cards side by side. The camera pushes through the hero card; its input field unfolds into a workbench, and the same cards get shown from a few more angles: depth relay, card cuts, window re-layout. The middle stretch is type: optical push-in, defocus tracking, baseline roll, one card turning into twelve text effects. In the back half the HTML is copied and sent to an Agent, a specimen page gets built, thirty-six effects spread into a wall, and it settles on the 动效库 wordmark.
+
+40.56 seconds, all drawn on one canvas. The cards are projected textures: each is split into triangles on a grid and affine-mapped, so they stay sharp at an angle. No CSS 3D, no pre-rendered frames. Music and sound effects run on separate buses, each with its own switch.
+
+> All file names below live in `demos/motion-library-promo/`.
+
+### Files
+
+| File | Description |
+|---|---|
+| `motion-library-promo.html` | **Main file.** Self-contained single file (zero external dependencies), double-click to play. Ships its own bar (shot list / speed / music / sfx / fullscreen). |
+| `motion-library-promo.render.html` | **Export build.** rAF and audio stripped. Exposes `window.__seek(t)` / `window.__duration` / `window.__frame(f)`. |
+| `preview.png` | Still frame (the library window at t=3.0, detail-page cover) |
+
+No mp4: the score and sound effects are synthesized live with Web Audio, so a silent render would be pointless.
+
+### Turning it into frames
+
+```
+1. Open motion-library-promo.render.html with Playwright / Puppeteer (viewport 1920×1080)
+2. For each t (t = i/30, i = 0…1216): call window.__seek(t), then screenshot
+3. ffmpeg -framerate 30 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+### Three implementation gotchas
+
+- **The runtime is computed.** `DURATION = +(OUT + 31 - previous.outroStart).toFixed(2)` lands on 40.56. Change the length of any act and this line has to move with it, or the scrubber, the audio and the shot list drift apart.
+- **The cards aren't DOM.** Each one is split into triangles on a grid and affine-mapped (`triangle()` + `project()`), which is why they stay sharp when tilted. To move the camera, change the `cam` values; there is no card element in the page to grab.
+- **The export build drops the player.** `window.render(t)` draws from seconds alone, and the same t gives the same pixels twice. Speed control, shot jumping and the two audio buses live in the main file and are absent from the export build.
 
 ## License
 
