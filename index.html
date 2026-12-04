@@ -63,8 +63,10 @@
   /* ---- 卡片墙 ---- */
   .grid{
     display:grid; gap:24px; justify-content:center;
-    grid-template-columns:repeat(auto-fit,minmax(320px,410px));
+    grid-template-columns:repeat(3,minmax(0,1fr));
   }
+  @media (max-width:1060px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:720px){ .grid{grid-template-columns:1fr;} }
   .card{
     display:flex; flex-direction:column; overflow:hidden;
     background:var(--panel); border:1px solid var(--line); border-radius:14px;
@@ -144,7 +146,7 @@
       <div class="body">
         <h2>科技七雄 · 十年市值赛跑</h2>
         <div class="en">MAGNIFICENT 7 · A DECADE OF MARKET CAP</div>
-        <p>七家科技巨头 2014 → 2024 十年市值条形赛跑，逐字弹入、扫光、排名缓动全部由一份零依赖 HTML 驱动。</p>
+        <p>七家科技巨头 2014 → 2024 的市值条形赛跑。片头逐字弹入，条形按真实市值增长，名次实时换位。</p>
         <div class="tags"><span>数据可视化</span><span>条形赛跑</span><span>10.4s</span><span>1920×1080</span></div>
         <div class="links">
           <a class="lead" href="demos/mag7-market-cap-race/">▶ 在线观看</a>
@@ -164,12 +166,32 @@
       <div class="body">
         <h2>Pulse · 29 秒 MG 宣传片</h2>
         <div class="en">PULSE · A 29-SECOND MG PROMO</div>
-        <p>七个镜头一条线：消息满天飞 → 一句话生成周报 → 数据收束到字标。整片只有一个 canvas，音效与配乐由 Web Audio 现场合成，没有一个素材文件。</p>
+        <p>29 秒产品宣传片。消息满天飞，一个入口接住，看板拖一下，一句话生成周报，最后数据收束到字标。整片只有一个 canvas，没有一个素材文件。</p>
         <div class="tags"><span>MG 宣传片</span><span>单 canvas</span><span>Web Audio</span><span>29s</span></div>
         <div class="links">
           <a class="lead" href="demos/pulse-mg-promo/pulse-mg-promo.html">▶ 即点即看</a>
           <a href="demos/pulse-mg-promo/">详情页</a>
           <a href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/pulse-mg-promo">源码</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 作品 03 ===== -->
+    <article class="card">
+      <a class="thumb" href="demos/voice-to-animation/" aria-label="观看：MG 宣传片——语音转动画">
+        <img src="demos/voice-to-animation/thumb.png" alt="把一段口播，变成一支片子 —— 标题卡" />
+        <span class="idx">03</span>
+        <span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19 12z"/></svg></span>
+      </a>
+      <div class="body">
+        <h2>MG 宣传片——语音转动画</h2>
+        <div class="en">VOICE TO ANIMATION · A 52-SECOND MG PROMO</div>
+        <p>一段口播，变成一支片子。13 个镜头、52 秒，画面全靠一个 canvas 画出来，每个切点压在 120 BPM 的整拍上，配乐也是现场合成的。</p>
+        <div class="tags"><span>MG 宣传片</span><span>贴纸风</span><span>13 镜头</span><span>52s</span></div>
+        <div class="links">
+          <a class="lead" href="demos/voice-to-animation/voice-to-animation.html">▶ 即点即看</a>
+          <a href="demos/voice-to-animation/">详情页</a>
+          <a href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/voice-to-animation">源码</a>
         </div>
       </div>
     </article>
