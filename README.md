@@ -18,6 +18,7 @@
 | 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [目录](demos/pulse-mg-promo/) |
 | 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [目录](demos/voice-to-animation/) |
 | 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [目录](demos/motion-library-promo/) |
+| 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | 34s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | [目录](demos/halo-webstage-promo/) |
 
 ## 目录结构
 
@@ -47,11 +48,17 @@
     │   ├── voice-to-animation.render.html   # 出片用：可逐帧 seek
     │   ├── preview.png             # 1920×1080 静帧
     │   └── thumb.png               # 960 宽卡片缩略图
-    └── motion-library-promo/       # 作品 04
-        ├── index.html              # 详情页
-        ├── motion-library-promo.html # 主文件：自带分镜 / 倍速 / 音轨开关
-        ├── motion-library-promo.render.html   # 出片用：可逐帧 seek
-        ├── preview.png             # 1920×1080 静帧
+    ├── motion-library-promo/       # 作品 04
+    │   ├── index.html              # 详情页
+    │   ├── motion-library-promo.html # 主文件：自带分镜 / 倍速 / 音轨开关
+    │   ├── motion-library-promo.render.html   # 出片用：可逐帧 seek
+    │   ├── preview.png             # 1920×1080 静帧
+    │   └── thumb.png               # 960 宽卡片缩略图
+    └── halo-webstage-promo/        # 作品 05
+        ├── index.html              # 详情页（iframe 用 ?embed=1）
+        ├── halo-webstage-promo.html # 主文件：截图与音效都已内联，2.3MB
+        ├── halo-webstage-promo.render.html   # 出片用：剥掉音频，留 6 张截图
+        ├── preview.png             # 1920×1080 静帧（t=8.0 模块下落拼页）
         └── thumb.png               # 960 宽卡片缩略图
 ```
 
@@ -208,6 +215,46 @@
 - **片长是算出来的**：`DURATION = +(OUT + 31 - previous.outroStart).toFixed(2)`，得 40.56。改任何一段的长度，这行要跟着动，不然进度条、音轨和分镜表会互相错位。
 - **卡片不是 DOM**：每张卡按网格切成三角形做仿射映射（`triangle()` + `project()`），所以斜着摆也不糊。想改相机就改 `cam` 那几个参数，别去页面里找卡片元素。
 - **出片版不吃播放器**：`window.render(t)` 只按秒数画，同一个 t 两次像素一致。倍速、分镜跳转、两条音轨都在主文件里，出片版一律不留。
+
+## 作品 05 · MG 宣传片——Halo WebStage
+
+**Halo WebStage · 34.00 秒**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/>
+
+给一个产品拍的产品片。开场一个空输入框，敲进一个链接；页面被采下来，十三个模块逐块下落拼成整页，再扫一遍光。接着是动效墙：二十五种推进悬停里挑五种连着演，中间插一张蓝图扫描。后半段换链接、再采一次，用一个自由框选的高光区域把重点圈住，两倍裁切预览实时同步。最后一镜是导出面板，4K 60fps 的进度条真的在跑，落版两秒闭环。
+
+34 秒里十二个镜头、十一刀转场。转场标注可以随时打开（按 A），屏幕上会标出这一刀是哪一式。
+
+这块画布上有六张真的网页截图：三个 B 站视频页，桌面 2880 宽的长图加手机首屏。原工程把素材散在 `captures/` 里，四十四个文件二十四兆，这个片子只用其中六张。
+
+> 以下提到的文件名都在 `demos/halo-webstage-promo/` 目录下。
+
+### 文件
+
+| 文件 | 说明 |
+|---|---|
+| `halo-webstage-promo.html` | **主文件**。15 段 CC0 拟音和 6 张截图都已内联成 data URI，2.3MB 单文件，双击即播 |
+| `halo-webstage-promo.render.html` | **出片版**。切掉音频、审计面板和播放器，只暴露 `window.__seek(t)` / `window.__duration` / `window.__frame(f)` / `window.__fps` |
+| `preview.png` | 静帧（t=8.0，模块下落拼完页、扫光扫到一半） |
+
+没有 mp4：配乐是 120 BPM 十四小节的 Web Audio 合成母带，音效按拍点排进去，静音成片也说不清楚。
+
+### 逐帧渲染成片
+
+```
+1. 用 Playwright/Puppeteer 打开 halo-webstage-promo.render.html（视口 1920×1080）
+2. 逐 t（t = i/60，i = 0…2039）执行 window.__seek(t)，截图
+3. ffmpeg -framerate 60 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+音轨另走一遍：主文件里把声音打开、整段录下来，再和帧序列合。
+
+### 三个实现细节（改的时候别踩）
+
+- **原文件搬不过来，得先补两处依赖**：它 `fetch('sfx/*.mp3')` 拉十五段拟音，又从 `captures/` 拉网页截图。直接拷 HTML 过去，进页面就是一片黑加十五条 404。做法是把音效原样转 base64，截图压到 1920 宽 webp 再转 base64，两边都塞回文件里，脚本跑一遍就复现。
+- **出片版必须等图解码完**：`loadCaptureImg` 是异步的，`__seek(0)` 跑得太早会抽到一个没有截图的空帧，而且看起来像"片子第一帧就是空的"。所以给它加了一个 `window.__imgReady()`，出片版在 `Promise.all([fonts.ready, __imgReady()])` 之后才落位。
+- **详情页内嵌走 `?embed=1`**：这个文件本身是一个工作台（页内大标题、播放条、转场导航、验收报告四块）。内嵌时加个查询参数把标题和两个折叠面板收起，只留画面和播放条。播放条在窄窗口会折成三到四行，所以详情页的 `aspect-ratio` 按宽度分了五档，不然手机上是会被裁的。
 
 ## 许可
 

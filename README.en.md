@@ -18,6 +18,7 @@ We build HTML animations. Each one is a single zero-dependency file: double-clic
 | 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [Folder](demos/pulse-mg-promo/) |
 | 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [Folder](demos/voice-to-animation/) |
 | 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [Folder](demos/motion-library-promo/) |
+| 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | 34s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | [Folder](demos/halo-webstage-promo/) |
 
 ## Repository layout
 
@@ -47,11 +48,17 @@ We build HTML animations. Each one is a single zero-dependency file: double-clic
     │   ├── voice-to-animation.render.html   # Export build: frame-seekable
     │   ├── preview.png             # 1920×1080 still
     │   └── thumb.png               # 960px card thumbnail
-    └── motion-library-promo/       # Demo 04
-        ├── index.html              # Detail page
-        ├── motion-library-promo.html # Main file: shot list / speed / audio switches
-        ├── motion-library-promo.render.html   # Export build: frame-seekable
-        ├── preview.png             # 1920×1080 still
+    ├── motion-library-promo/       # Demo 04
+    │   ├── index.html              # Detail page
+    │   ├── motion-library-promo.html # Main file: shot list / speed / audio switches
+    │   ├── motion-library-promo.render.html   # Export build: frame-seekable
+    │   ├── preview.png             # 1920×1080 still
+    │   └── thumb.png               # 960px card thumbnail
+    └── halo-webstage-promo/        # Demo 05
+        ├── index.html              # Detail page (iframe uses ?embed=1)
+        ├── halo-webstage-promo.html # Main file: captures and sfx inlined, 2.3MB
+        ├── halo-webstage-promo.render.html   # Export build: audio stripped, 6 captures kept
+        ├── preview.png             # 1920×1080 still (t=8.0, modules mid-drop)
         └── thumb.png               # 960px card thumbnail
 ```
 
@@ -208,6 +215,46 @@ No mp4: the score and sound effects are synthesized live with Web Audio, so a si
 - **The runtime is computed.** `DURATION = +(OUT + 31 - previous.outroStart).toFixed(2)` lands on 40.56. Change the length of any act and this line has to move with it, or the scrubber, the audio and the shot list drift apart.
 - **The cards aren't DOM.** Each one is split into triangles on a grid and affine-mapped (`triangle()` + `project()`), which is why they stay sharp when tilted. To move the camera, change the `cam` values; there is no card element in the page to grab.
 - **The export build drops the player.** `window.render(t)` draws from seconds alone, and the same t gives the same pixels twice. Speed control, shot jumping and the two audio buses live in the main file and are absent from the export build.
+
+## Demo 05 · MG 宣传片——Halo WebStage
+
+**Halo WebStage · 34.00 seconds**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/>
+
+A product film for a product that makes these films. It opens on an empty input box, a URL gets typed in, the page is captured, and thirteen modules drop one by one into a finished layout before a light sweeps across it. Then the effect wall: five of the twenty-five push-in hover styles play in sequence with a blueprint scan slipped in between. The back half swaps in a second URL, captures again, and draws a freehand highlight box with a 2× crop preview synced live. The last shot is the export panel, where a 4K 60fps progress bar actually runs, then a two-second loop back.
+
+Twelve shots and eleven cuts in 34 seconds. Hit A and the screen labels which cut style each transition uses.
+
+Six of the images on that canvas are real captures: three Bilibili video pages, each a 2880-wide full-page shot plus a phone hero. The original project keeps 44 files and 24MB in `captures/`; this film uses six of them.
+
+> All file names below live in `demos/halo-webstage-promo/`.
+
+### Files
+
+| File | Description |
+|---|---|
+| `halo-webstage-promo.html` | **Main file.** 15 CC0 foley clips and 6 captures both inlined as data URIs. One 2.3MB file, double-click to play. |
+| `halo-webstage-promo.render.html` | **Export build.** Audio, audit panel and player stripped. Exposes `window.__seek(t)` / `window.__duration` / `window.__frame(f)` / `window.__fps`. |
+| `preview.png` | Still frame (t=8.0, modules landed, sweep halfway) |
+
+No mp4: the score is a 14-bar Web Audio master at 120 BPM with the foley dropped onto the beat marks. A silent render would not be the piece.
+
+### Turning it into frames
+
+```
+1. Open halo-webstage-promo.render.html with Playwright / Puppeteer (viewport 1920×1080)
+2. For each t (t = i/60, i = 0…2039): call window.__seek(t), then screenshot
+3. ffmpeg -framerate 60 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+The audio is a separate pass: open the main file, switch sound on, record the whole run, then mux with the frames.
+
+### Three implementation gotchas
+
+- **The original file does not travel.** It pulls 15 foley clips with `fetch('sfx/*.mp3')` and six page captures out of `captures/`. Copy the HTML alone and the page opens black with fifteen 404s. The fix is to inline both: the foley goes to base64 as is, the captures get resized to 1920 wide and re-encoded as WebP first. Roughly 10MB becomes 1.3MB.
+- **The export build has to wait for image decode.** `loadCaptureImg` is async, so `__seek(0)` firing too early grabs a frame with no captures in it, and it reads as "the film opens blank". Hence `window.__imgReady()`; the export build only lands after `Promise.all([fonts.ready, __imgReady()])`.
+- **The detail page embeds with `?embed=1`.** The file is a workbench on its own: page heading, control bar, transition nav, audit report. Embedded, the query flag folds away the heading and both panels. The control bar wraps to three or four rows on a narrow window, so the detail page's `aspect-ratio` steps through five breakpoints; otherwise it gets clipped on a phone.
 
 ## License
 

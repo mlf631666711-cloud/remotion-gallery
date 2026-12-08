@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MG 宣传片——Halo WebStage | Halo WebStage Promo</title>
+<meta name="description" content="34 秒 Halo WebStage 产品短片：输入任意链接，自动采集网页，13 个模块逐块下落拼页，25 种推进悬停，自定义高光框选，最后一帧 4K 渲染。12 个镜头、11 刀转场。" />
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+<meta property="og:title" content="MG 宣传片——Halo WebStage" />
+<meta property="og:description" content="A 34-second product film for Halo WebStage, one HTML file. Type any URL, it captures the page and builds the motion." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/" />
+<meta property="og:image" content="https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{
+    --bg:#0a1114; --panel:#101b1f; --line:#1c2c31;
+    --ink:#eaf3f1; --dim:#8ba5a2; --dim2:#5d7876;
+    --teal:#2ec4a6; --deep:#0b6a5b; --amber:#e59b56; --pink:#ff6fa5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    min-height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Helvetica Neue",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+    padding:44px 24px; position:relative; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background:
+      radial-gradient(900px 420px at 50% -8%, rgba(46,196,166,.16), transparent 70%),
+      radial-gradient(700px 500px at 88% 108%, rgba(229,155,86,.07), transparent 70%);
+  }
+  main{position:relative; z-index:1; width:100%; max-width:980px;}
+
+  .back{
+    display:inline-block; margin-bottom:18px; padding-bottom:2px; font-size:12px; letter-spacing:.09em;
+    color:var(--dim2); text-decoration:none; border-bottom:1px solid #21353a;
+    transition:color .18s ease, border-color .18s ease;
+  }
+  .back:hover{color:var(--teal); border-color:var(--teal);}
+
+  .kicker{
+    font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--dim2);
+    display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap;
+  }
+  .kicker b{color:var(--teal); font-weight:600;}
+  h1{
+    margin:18px 0 10px; text-align:center;
+    font-size:clamp(24px,4.6vw,46px); line-height:1.16; font-weight:800; letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff 30%,#9fbab7 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{text-align:center; color:var(--dim); font-size:clamp(12px,1.6vw,15px); letter-spacing:.06em; margin-bottom:26px;}
+
+  .stage{
+    position:relative; border-radius:12px; overflow:hidden; background:#0d171a;
+    border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.6);
+    /* 宽度必须写死 100%：只给 aspect-ratio 的话，脚本一旦设了 height，
+       浏览器会反过来用高度算宽度，390 视口下能撑到 676 宽跑出容器 */
+    width:100%;
+    /* 兜底比例。真正高度由下面的脚本按「画布 16:9 + 播放条实测高度」算，
+       因为那条播放条在窄窗口会折成三到四行，写死比例总会在某些宽度上裁掉它 */
+    aspect-ratio:16/11.4;
+  }
+  .stage iframe{display:block; width:100%; height:100%; border:0;}
+  .hint{
+    display:flex; gap:9px; align-items:center; justify-content:center; flex-wrap:wrap;
+    margin-top:12px; color:var(--dim2); font-size:11.5px; letter-spacing:.04em;
+  }
+  .hint kbd{
+    font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:#0f1c20; border:1px solid #21353a; border-radius:5px; padding:4px 6px; color:var(--dim);
+  }
+  @media (max-width:700px){ .kicker .sep{display:none;} }
+
+  .actions{display:flex; gap:12px; justify-content:center; margin:26px 0 20px; flex-wrap:wrap;}
+  a.btn{
+    display:inline-flex; align-items:center; gap:9px;
+    padding:12px 22px; border-radius:999px; font-size:14px; font-weight:600;
+    text-decoration:none; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  a.btn:hover{transform:translateY(-2px); border-color:#2f4a50;}
+  a.btn.primary{background:linear-gradient(180deg,#4ad6b8,#1f9e86); color:#04140f; border-color:#4ad6b8;}
+  a.btn.primary:hover{background:linear-gradient(180deg,#62e2c6,#27b097);}
+  a.btn .dot{width:8px;height:8px;border-radius:50%;}
+
+  .meta{display:flex; gap:10px 26px; flex-wrap:wrap; justify-content:center; color:var(--dim2); font-size:12px; letter-spacing:.03em;}
+  .meta span{display:inline-flex; align-items:center; gap:7px;}
+  .meta i{width:7px;height:7px;border-radius:2px;display:inline-block;}
+
+  footer{
+    margin-top:26px; padding-top:18px; border-top:1px solid var(--line);
+    text-align:center; color:var(--dim2); font-size:11.5px; line-height:1.9; letter-spacing:.03em;
+  }
+  footer code{font:11.5px ui-monospace,Menlo,monospace; color:var(--dim); background:#0f1c20; padding:2px 5px; border-radius:4px;}
+  footer a{color:var(--dim); text-decoration:none; border-bottom:1px solid #21353a;}
+  footer a:hover{color:var(--teal); border-color:var(--teal);}
+
+  @media (prefers-reduced-motion: no-preference){
+    main{animation:rise .7s cubic-bezier(.22,.7,.24,1) both;}
+    @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">&larr; Remotion Gallery</a>
+
+  <div class="kicker"><span>HALO WEBSTAGE</span><span class="sep">&middot;</span><b>34.00s</b><span class="sep">&middot;</span><span>SINGLE-FILE HTML</span></div>
+
+  <h1>MG 宣传片——Halo WebStage</h1>
+  <div class="sub">拿一个链接，采下来，然后把它动起来</div>
+
+  <div class="stage">
+    <iframe src="halo-webstage-promo.html?embed=1" title="MG 宣传片——Halo WebStage" loading="eager" allow="autoplay"></iframe>
+  </div>
+  <div class="hint">
+    <span>一进来就在走，默认静音，想听点一下 🔊</span>
+    <span>&middot;</span>
+    <span>自带播放条：<kbd>转场标注</kbd><kbd>倍速</kbd><kbd>±1帧</kbd></span>
+    <span>&middot;</span>
+    <a href="halo-webstage-promo.html" style="color:var(--dim);text-decoration:none;border-bottom:1px solid #21353a;">全屏打开 &nearr;</a>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="halo-webstage-promo.html"><span class="dot" style="background:#04140f"></span>即点即看（独立页）</a>
+    <a class="btn" href="halo-webstage-promo.render.html"><span class="dot" style="background:#2ec4a6"></span>出片版（可逐帧 seek）</a>
+    <a class="btn" href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/halo-webstage-promo"><span class="dot" style="background:#e59b56"></span>源码</a>
+  </div>
+
+  <div class="meta">
+    <span><i style="background:var(--teal)"></i>34.00s &middot; 1920&times;1080 &middot; 60fps &middot; 2040 帧</span>
+    <span><i style="background:var(--amber)"></i>12 个镜头 &middot; 11 刀转场 &middot; 25 种动效</span>
+    <span><i style="background:var(--pink)"></i>音效与截图都已内联，2.3MB 单文件</span>
+  </div>
+
+  <footer>
+    这块 canvas 上的六张页面截图是真的抓下来的：三个 B 站视频页，桌面 2880 宽长图加手机首屏。<br />
+    原文件散着放 24MB 素材，用的只有六张，这里压到 1920 宽 webp 再转 base64 塞回去，所以整个片子只有一个文件。<br />
+    声音默认关。打开时会用 Web Audio 把 34 秒配乐和 15 段 CC0 拟音合成一遍，所以这一版不出 MP4。<br />
+    <a href="../../">&larr; 回到作品集</a> &nbsp;&middot;&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.md">中文说明</a> &nbsp;&middot;&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.en.md">English</a> &nbsp;&middot;&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery">GitHub Repository</a>
+  </footer>
+</main>
+<script>
+/* stage 高度 = 画布自然高度（16:9）+ 播放条实测高度 + 内边距。
+   播放条在这个文件里是 flex-wrap 的，宽度一变行数就变（105 / 148 / 187 / 230 四档），
+   写死 aspect-ratio 总会在某些宽度上把条裁掉。两个都是同源页面，量得到就直接量。
+   iframe 里 .stage-shell 是 flex:1，所以即便这里算小了，也只是画布缩小留边，不会把播放条挤出去。 */
+(function () {
+  var stage = document.querySelector('.stage');
+  var frame = stage && stage.querySelector('iframe');
+  if (!frame) return;
+  function fit() {
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.getElementById('cv')) return;
+    var w = doc.documentElement.clientWidth;
+    var bar = doc.querySelector('.bar');
+    /* 画布 16:9 + 播放条 + 上边距 10 + 体底 padding 10 + stage 边框 2，再留 2px 取整余量 */
+    var need = Math.round(w * 9 / 16) + (bar ? bar.offsetHeight : 0) + 24;
+    if (need > 80) stage.style.height = need + 'px';
+  }
+  frame.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+  setTimeout(fit, 400);
+  setTimeout(fit, 1600);
+})();
+</script>
+</body>
+</html>

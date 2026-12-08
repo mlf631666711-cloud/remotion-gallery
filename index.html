@@ -63,7 +63,9 @@
   /* ---- 卡片墙 ---- */
   .grid{
     display:grid; gap:24px; justify-content:center;
-    grid-template-columns:repeat(auto-fit,minmax(320px,410px));
+    /* auto-fit 按轨道的 max 决定列数：410 的时候 1180 只排得下 2 列，5 张卡就成了 2+2+1。
+       收到 377 ⇒ 1180 排 3 列，成 3+2 */
+    grid-template-columns:repeat(auto-fit,minmax(300px,377px));
   }
   .card{
     display:flex; flex-direction:column; overflow:hidden;
@@ -210,6 +212,26 @@
           <a class="lead" href="demos/motion-library-promo/motion-library-promo.html">▶ 即点即看</a>
           <a href="demos/motion-library-promo/">详情页</a>
           <a href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/motion-library-promo">源码</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 作品 05 ===== -->
+    <article class="card">
+      <a class="thumb" href="demos/halo-webstage-promo/" aria-label="观看：MG 宣传片——Halo WebStage">
+        <img src="demos/halo-webstage-promo/thumb.png" alt="浏览器窗口里是一个刚采集下来的网页，左侧标着「13 积木磁吸」与四步分解" />
+        <span class="idx">05</span>
+        <span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19 12z"/></svg></span>
+      </a>
+      <div class="body">
+        <h2>MG 宣传片——Halo WebStage</h2>
+        <div class="en">HALO WEBSTAGE · A 34-SECOND PRODUCT FILM</div>
+        <p>输入一个链接，页面被采下来，十三个模块逐块下落拼成整页，再扫一遍光。中间插了五种推进悬停和一张蓝图扫描，后半段自己框选高光区域，最后落到 4K 渲染进度条。12 个镜头，11 刀转场。</p>
+        <div class="tags"><span>网页采集</span><span>产品宣传</span><span>34.00s</span><span>转场标注</span></div>
+        <div class="links">
+          <a class="lead" href="demos/halo-webstage-promo/halo-webstage-promo.html">▶ 即点即看</a>
+          <a href="demos/halo-webstage-promo/">详情页</a>
+          <a href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/halo-webstage-promo">源码</a>
         </div>
       </div>
     </article>
