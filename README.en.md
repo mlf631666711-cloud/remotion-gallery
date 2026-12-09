@@ -19,6 +19,7 @@ We build HTML animations. Each one is a single zero-dependency file: double-clic
 | 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [Folder](demos/voice-to-animation/) |
 | 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [Folder](demos/motion-library-promo/) |
 | 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | 34s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | [Folder](demos/halo-webstage-promo/) |
+| 06 | MG产品介绍<br /><sub>Landian L01 · A 29-second Product Intro</sub> | 29.63s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/) | [Folder](demos/mg-product-intro/) |
 
 ## Repository layout
 
@@ -54,18 +55,24 @@ We build HTML animations. Each one is a single zero-dependency file: double-clic
     │   ├── motion-library-promo.render.html   # Export build: frame-seekable
     │   ├── preview.png             # 1920×1080 still
     │   └── thumb.png               # 960px card thumbnail
-    └── halo-webstage-promo/        # Demo 05
+    ├── halo-webstage-promo/        # Demo 05
+    │   ├── index.html              # Detail page (iframe uses ?embed=1)
+    │   ├── halo-webstage-promo.html # Main file: captures and sfx inlined, 2.3MB
+    │   ├── halo-webstage-promo.render.html   # Export build: audio stripped, 6 captures kept
+    │   ├── preview.png             # 1920×1080 still (t=8.0, modules mid-drop)
+    │   └── thumb.png               # 960px card thumbnail
+    └── mg-product-intro/           # Demo 06
         ├── index.html              # Detail page (iframe uses ?embed=1)
-        ├── halo-webstage-promo.html # Main file: captures and sfx inlined, 2.3MB
-        ├── halo-webstage-promo.render.html   # Export build: audio stripped, 6 captures kept
-        ├── preview.png             # 1920×1080 still (t=8.0, modules mid-drop)
+        ├── mg-product-intro.html   # Main file: 113 images, fonts, score all inlined, 22MB
+        ├── mg-product-intro.render.html   # Export build: score and player stripped
+        ├── preview.png             # 1920×1080 still (t=13.0, feature card)
         └── thumb.png               # 960px card thumbnail
 ```
 
 ## House rules every demo follows
 
 - **No dependencies.** No CDN, no packages. Drop one HTML file into a browser and it runs.
-- **Two builds per demo.** The `.html` is for watching; the `.render.html` is for exporting. The export build exposes `window.__seek(t)` and `window.__duration`, with CSS animation and accumulated state stripped out, so the same `t` renders byte-identically every run.
+- **Two builds per demo.** The `.html` is for watching; the `.render.html` is for exporting. The export build exposes `window.__seek(t)` and `window.__duration`, with CSS animation and accumulated state stripped out, so the same `t` renders identically every run.
 - **Detail pages play.** Every `demos/<slug>/index.html` plays on open and links back to the gallery.
 - **Video naming.** `<slug>_1920x1080.mp4`, 1920×1080 / 30fps / H.264. If the audio comes from Web Audio, skip the MP4. A silent render of a piece built on sound isn't the piece.
 
@@ -254,7 +261,47 @@ The audio is a separate pass: open the main file, switch sound on, record the wh
 
 - **The original file does not travel.** It pulls 15 foley clips with `fetch('sfx/*.mp3')` and six page captures out of `captures/`. Copy the HTML alone and the page opens black with fifteen 404s. The fix is to inline both: the foley goes to base64 as is, the captures get resized to 1920 wide and re-encoded as WebP first. Roughly 10MB becomes 1.3MB.
 - **The export build has to wait for image decode.** `loadCaptureImg` is async, so `__seek(0)` firing too early grabs a frame with no captures in it, and it reads as "the film opens blank". Hence `window.__imgReady()`; the export build only lands after `Promise.all([fonts.ready, __imgReady()])`.
-- **The detail page embeds with `?embed=1`.** The file is a workbench on its own: page heading, control bar, transition nav, audit report. Embedded, the query flag folds away the heading and both panels. The control bar wraps to three or four rows on a narrow window, so the detail page's `aspect-ratio` steps through five breakpoints; otherwise it gets clipped on a phone.
+- **The detail page embeds with `?embed=1`.** The file is a workbench on its own: page heading, control bar, transition nav, audit report. Embedded, the query flag folds away the heading and both panels. The control bar wraps to three or four rows on a narrow window, so the detail page measures instead of guessing: stage height = canvas 16:9 + `bar.offsetHeight` + padding.
+
+## Demo 06 · MG产品介绍
+
+**Landian L01 · 29.63 seconds**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/>
+
+A product intro for a magnetic portable lamp. It opens by slamming the wordmark onto a blue field while the lamp rises and turns on a pedestal. Then a four-part teardown: soft light head, warm diffusion, rotary dimmer, magnetic base, each callout lighting in turn. Five lamps fan out, stack into a staircase, and three feature lines land.
+
+The middle stretch is five feature cards flipping one at a time: how the light is shaped, how the magnet grabs, how the dial turns. Then the same five stack back into a pile and fan out again, a close-up lands on the magnetic base, the lamp flips twice, and it drops into place. The wordmark closes it.
+
+29.63 seconds, 889 frames, 30fps.
+
+> All file names below live in `demos/mg-product-intro/`.
+
+### Files
+
+| File | What it is |
+|---|---|
+| `mg-product-intro.html` | **Main file.** 113 images, two fonts and the score all inlined as data URIs. One 22MB file, double-click to play. |
+| `mg-product-intro.render.html` | **Export build.** Score and control bar stripped. Exposes `window.__seek(t)` / `window.__duration` / `window.__frame(f)` / `window.__fps`. |
+| `preview.png` | Still frame (t=13.0, the "small body, easy to carry" feature card) |
+
+The original was already a single file, so there was no dependency surgery this time: the images are rendered slices, the cards and wordmarks are drawn, and the score is an inlined M4A.
+
+### Turning it into frames
+
+```
+1. Open mg-product-intro.render.html with Playwright / Puppeteer (viewport 1920×1080)
+2. For each t (t = i/30, i = 0…888): call window.__seek(t), then screenshot
+3. ffmpeg -framerate 30 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+The score is a separate pass: decode the `window.landianAudio` base64 into an `.m4a` and mux it in.
+
+### Three implementation gotchas
+
+- **22MB is its real size, not a missing compression pass.** Seventy-six WebP, thirty-five JPEG and two PNG slices come to nineteen megabytes, with the widest image 1920 and the largest 550KB. That is already a sane range. Making it smaller means lowering image quality, which is a different decision; do not quietly change the picture to save bytes.
+- **It could already seek by frame.** The author left `window.renderFrame(f)` in place and wired `?t=` plus `?scale=2` as export modes (bare canvas, no control bar). The export build just wraps that in `__seek`; no drawing code was touched. `?scale=2` yields 3840×2160.
+- **The same `t` differs by four pixels.** Comparing the frame at 14.5s across two screenshots, four pixels differ by at most 2 levels, all on glyph edges. That is subpixel text antialiasing, not leaked state: come back a frame later and it is the same four pixels.
 
 ## License
 

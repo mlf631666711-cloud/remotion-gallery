@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MG产品介绍 | MG Product Intro</title>
+<meta name="description" content="29.63 秒产品介绍片：磁吸随行灯从四件结构拆到光型、磁吸归位、六卡阵列，最后落版。1920×1080 · 30fps · 889 帧 · 单文件 HTML。" />
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+<meta property="og:title" content="MG产品介绍" />
+<meta property="og:description" content="A 29.6-second product intro for a magnetic portable lamp, one HTML file, 889 frames." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/" />
+<meta property="og:image" content="https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{
+    --bg:#070d18; --panel:#0d1626; --line:#1b2a40;
+    --ink:#e9f1fb; --dim:#8aa1bd; --dim2:#5b718c;
+    --blue:#4a9eff; --lamp:#34b39c; --gold:#e0b357;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    min-height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Helvetica Neue",-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+    padding:44px 24px; position:relative; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background:
+      radial-gradient(900px 420px at 50% -8%, rgba(74,158,255,.18), transparent 70%),
+      radial-gradient(700px 500px at 86% 108%, rgba(52,179,156,.09), transparent 70%);
+  }
+  main{position:relative; z-index:1; width:100%; max-width:980px;}
+
+  .back{
+    display:inline-block; margin-bottom:18px; padding-bottom:2px; font-size:12px; letter-spacing:.09em;
+    color:var(--dim2); text-decoration:none; border-bottom:1px solid #223449;
+    transition:color .18s ease, border-color .18s ease;
+  }
+  .back:hover{color:var(--blue); border-color:var(--blue);}
+
+  .kicker{
+    font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--dim2);
+    display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap;
+  }
+  .kicker b{color:var(--blue); font-weight:600;}
+  h1{
+    margin:18px 0 10px; text-align:center;
+    font-size:clamp(24px,4.6vw,46px); line-height:1.16; font-weight:800; letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff 30%,#9db6d2 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{text-align:center; color:var(--dim); font-size:clamp(12px,1.6vw,15px); letter-spacing:.06em; margin-bottom:26px;}
+
+  .stage{
+    position:relative; border-radius:12px; overflow:hidden; background:#0a1420;
+    border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.6);
+    /* 宽度必须写死 100%：只给 aspect-ratio 时，脚本一设 height，
+       浏览器会反过来用高度算宽度，窄视口下能撑出容器 */
+    width:100%;
+    /* 兜底比例。真正高度由下面脚本按「画布 16:9 + 播放条实测高度」算，
+       因为播放条是 flex-wrap，写死比例总会在某些宽度上裁掉它 */
+    aspect-ratio:16/11.2;
+  }
+  .stage iframe{display:block; width:100%; height:100%; border:0;}
+  .hint{
+    display:flex; gap:9px; align-items:center; justify-content:center; flex-wrap:wrap;
+    margin-top:12px; color:var(--dim2); font-size:11.5px; letter-spacing:.04em;
+  }
+  .hint kbd{
+    font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:#0b1726; border:1px solid #223449; border-radius:5px; padding:4px 6px; color:var(--dim);
+  }
+  @media (max-width:700px){ .kicker .sep, .hint .sep{display:none;} }
+
+  .actions{display:flex; gap:12px; justify-content:center; margin:26px 0 20px; flex-wrap:wrap;}
+  a.btn{
+    display:inline-flex; align-items:center; gap:9px;
+    padding:12px 22px; border-radius:999px; font-size:14px; font-weight:600;
+    text-decoration:none; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  a.btn:hover{transform:translateY(-2px); border-color:#2c4560;}
+  a.btn.primary{background:linear-gradient(180deg,#6ab4ff,#2b7fe0); color:#04121f; border-color:#6ab4ff;}
+  a.btn.primary:hover{background:linear-gradient(180deg,#84c4ff,#3a8dea);}
+  a.btn .dot{width:8px;height:8px;border-radius:50%;}
+
+  .meta{display:flex; gap:10px 26px; flex-wrap:wrap; justify-content:center; color:var(--dim2); font-size:12px; letter-spacing:.03em;}
+  .meta span{display:inline-flex; align-items:center; gap:7px;}
+  .meta i{width:7px;height:7px;border-radius:2px;display:inline-block;}
+
+  footer{
+    margin-top:26px; padding-top:18px; border-top:1px solid var(--line);
+    text-align:center; color:var(--dim2); font-size:11.5px; line-height:1.9; letter-spacing:.03em;
+  }
+  footer code{font:11.5px ui-monospace,Menlo,monospace; color:var(--dim); background:#0b1726; padding:2px 5px; border-radius:4px;}
+  footer a{color:var(--dim); text-decoration:none; border-bottom:1px solid #223449;}
+  footer a:hover{color:var(--blue); border-color:var(--blue);}
+
+  @media (prefers-reduced-motion: no-preference){
+    main{animation:rise .7s cubic-bezier(.22,.7,.24,1) both;}
+    @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">&larr; Remotion Gallery</a>
+
+  <div class="kicker"><span>LANDIAN L01</span><span class="sep">&middot;</span><b>29.63s</b><span class="sep">&middot;</span><span>SINGLE-FILE HTML</span></div>
+
+  <h1>MG产品介绍</h1>
+  <div class="sub">结构、光型、磁吸、便携，一条线讲完</div>
+
+  <div class="stage">
+    <iframe src="mg-product-intro.html?embed=1" title="MG产品介绍" loading="eager" allow="autoplay"></iframe>
+  </div>
+  <div class="hint">
+    <span>点画面开始，默认静音，右侧按钮打开声音</span>
+    <span class="sep">&middot;</span>
+    <span>自带播放条：<kbd>镜头选择</kbd><kbd>进度</kbd><kbd>静音</kbd><kbd>全屏</kbd></span>
+    <span class="sep">&middot;</span>
+    <a href="mg-product-intro.html" style="color:var(--dim);text-decoration:none;border-bottom:1px solid #223449;">全屏打开 &nearr;</a>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="mg-product-intro.html"><span class="dot" style="background:#04121f"></span>即点即看（独立页）</a>
+    <a class="btn" href="mg-product-intro.render.html"><span class="dot" style="background:#4a9eff"></span>出片版（可逐帧 seek）</a>
+    <a class="btn" href="https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/demos/mg-product-intro"><span class="dot" style="background:#e0b357"></span>源码</a>
+  </div>
+
+  <div class="meta">
+    <span><i style="background:var(--blue)"></i>29.63s &middot; 1920&times;1080 &middot; 30fps &middot; 889 帧</span>
+    <span><i style="background:var(--lamp)"></i>9 个章节 &middot; 5 张功能卡 &middot; 4 件结构拆解</span>
+    <span><i style="background:var(--gold)"></i>113 张图与配乐全部内联，22MB 单文件</span>
+  </div>
+
+  <footer>
+    这条片子里每一张图都是内联的：灯体是渲染出来的多角度切片，功能卡和字标是画出来的，配乐是一段内联的 M4A。<br />
+    代价是文件大（22MB），第一次打开要等一会儿，之后就全在缓存里。<br />
+    播放条上的「镜头选择」对应九个章节，可以直接跳。<br />
+    <a href="../../">&larr; 回到作品集</a> &nbsp;&middot;&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.md">中文说明</a> &nbsp;&middot;&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.en.md">English</a> &nbsp;&middot;&nbsp;
+    <a href="https://github.com/mlf631666711-cloud/remotion-gallery">GitHub Repository</a>
+  </footer>
+</main>
+<script>
+/* iframe 高度 = 内嵌页 #player 的精确底边（画布 16:9 + 播放条），再给 stage 的 2px 边框和 1px 取整余量。
+   不用 body.scrollHeight：它返回取整值，实测内容 612.7px 时它报 612，差这一像素就把条裁掉。
+   内嵌页 body 是块级流（html.embed），#player 高度只由内容决定，不会自己越算越高。 */
+(function () {
+  var stage = document.querySelector('.stage');
+  var frame = stage && stage.querySelector('iframe');
+  if (!frame) return;
+  function fit() {
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { return; }
+    var player = doc && doc.getElementById('player');
+    if (!player) return;
+    var r = player.getBoundingClientRect();
+    var need = Math.ceil(r.bottom + (doc.documentElement.scrollTop || 0));
+    if (need > 80) stage.style.height = (need + 3) + 'px';
+  }
+  frame.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+  setTimeout(fit, 400);
+  setTimeout(fit, 1800);
+})();
+</script>
+</body>
+</html>

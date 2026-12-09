@@ -19,6 +19,7 @@
 | 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [目录](demos/voice-to-animation/) |
 | 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [目录](demos/motion-library-promo/) |
 | 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | 34s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | [目录](demos/halo-webstage-promo/) |
+| 06 | MG产品介绍<br /><sub>Landian L01 · A 29-second Product Intro</sub> | 29.63s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/) | [目录](demos/mg-product-intro/) |
 
 ## 目录结构
 
@@ -54,11 +55,17 @@
     │   ├── motion-library-promo.render.html   # 出片用：可逐帧 seek
     │   ├── preview.png             # 1920×1080 静帧
     │   └── thumb.png               # 960 宽卡片缩略图
-    └── halo-webstage-promo/        # 作品 05
+    ├── halo-webstage-promo/        # 作品 05
+    │   ├── index.html              # 详情页（iframe 用 ?embed=1）
+    │   ├── halo-webstage-promo.html # 主文件：截图与音效都已内联，2.3MB
+    │   ├── halo-webstage-promo.render.html   # 出片用：剥掉音频，留 6 张截图
+    │   ├── preview.png             # 1920×1080 静帧（t=8.0 模块下落拼页）
+    │   └── thumb.png               # 960 宽卡片缩略图
+    └── mg-product-intro/           # 作品 06
         ├── index.html              # 详情页（iframe 用 ?embed=1）
-        ├── halo-webstage-promo.html # 主文件：截图与音效都已内联，2.3MB
-        ├── halo-webstage-promo.render.html   # 出片用：剥掉音频，留 6 张截图
-        ├── preview.png             # 1920×1080 静帧（t=8.0 模块下落拼页）
+        ├── mg-product-intro.html   # 主文件：113 张图 + 字体 + 配乐全内联，22MB
+        ├── mg-product-intro.render.html   # 出片用：切掉配乐与播放条
+        ├── preview.png             # 1920×1080 静帧（t=13.0 功能卡）
         └── thumb.png               # 960 宽卡片缩略图
 ```
 
@@ -186,7 +193,7 @@
 
 ▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/>
 
-一支动效库的宣传片。开场一句「下一镜 怎么演」，问句被交给搜索框，边搜边展开——十二张动效卡并列摆开。然后穿进主卡，输入框展开成工作台，这组卡再换几个角度看：景深接力、切牌、横竖窗重排。中段是文字：光学推近、失焦显影、基线卷入，一张卡变出十二种文字效果。后半段把 HTML 复制出来发给 Agent，生成一个「字形现场」页面，最后三十六种动效铺成墙，收成「动效库」字标。
+一支动效库的宣传片。开场一句「下一镜 怎么演」，问句被交给搜索框，边搜边展开，十二张动效卡并列摆开。然后穿进主卡，输入框展开成工作台，这组卡再换几个角度看：景深接力、切牌、横竖窗重排。中段是文字：光学推近、失焦显影、基线卷入，一张卡变出十二种文字效果。后半段把 HTML 复制出来发给 Agent，生成一个「字形现场」页面，最后三十六种动效铺成墙，收成「动效库」字标。
 
 40.56 秒，画面全部由一块 canvas 画出来。卡片是投影贴图：每张按网格切成三角形做仿射映射，侧过来也不糊，没有 CSS 3D，也没有预渲染帧。配乐和音效走两条独立总线，各自能关。
 
@@ -254,7 +261,47 @@
 
 - **原文件搬不过来，得先补两处依赖**：它 `fetch('sfx/*.mp3')` 拉十五段拟音，又从 `captures/` 拉网页截图。直接拷 HTML 过去，进页面就是一片黑加十五条 404。做法是把音效原样转 base64，截图压到 1920 宽 webp 再转 base64，两边都塞回文件里，脚本跑一遍就复现。
 - **出片版必须等图解码完**：`loadCaptureImg` 是异步的，`__seek(0)` 跑得太早会抽到一个没有截图的空帧，而且看起来像"片子第一帧就是空的"。所以给它加了一个 `window.__imgReady()`，出片版在 `Promise.all([fonts.ready, __imgReady()])` 之后才落位。
-- **详情页内嵌走 `?embed=1`**：这个文件本身是一个工作台（页内大标题、播放条、转场导航、验收报告四块）。内嵌时加个查询参数把标题和两个折叠面板收起，只留画面和播放条。播放条在窄窗口会折成三到四行，所以详情页的 `aspect-ratio` 按宽度分了五档，不然手机上是会被裁的。
+- **详情页内嵌走 `?embed=1`**：这个文件本身是一个工作台（页内大标题、播放条、转场导航、验收报告四块）。内嵌时加个查询参数把标题和两个折叠面板收起，只留画面和播放条。播放条在窄窗口会折成三到四行，写死比例总在某些宽度上裁掉它，所以详情页改成量出来：`stage` 高度 = 画布 16:9 + `bar.offsetHeight` + 内边距。
+
+## 作品 06 · MG产品介绍
+
+**Landian L01 · 29.63 秒**
+
+▶ <https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/>
+
+一盏磁吸随行灯的产品介绍。开场先把字标砸在蓝底上，灯体从产品台上转着升起来；接着是「四件结构」拆解，柔光灯头、暖光扩散、旋转旋钮、磁吸底座四个标注逐个亮；然后五台灯扇形排开、叠成阶梯，把三个功能词说完。
+
+中段是五张功能卡片，一张一张翻：光型怎么调、磁吸怎么吸、旋钮怎么拧。翻完之后这五张叠回一摞，再重新摊开，给磁吸底座一个特写，灯体上下翻两次，「一放，归位」。最后落版回到字标。
+
+29.63 秒，889 帧，30fps。
+
+> 以下提到的文件名都在 `demos/mg-product-intro/` 目录下。
+
+### 文件
+
+| 文件 | 说明 |
+|---|---|
+| `mg-product-intro.html` | **主文件**。113 张图、两套字体、一段配乐全部内联成 data URI，22MB 单文件，双击即播 |
+| `mg-product-intro.render.html` | **出片版**。切掉配乐与播放条，只暴露 `window.__seek(t)` / `window.__duration` / `window.__frame(f)` / `window.__fps` |
+| `preview.png` | 静帧（t=13.0，「小巧灯身，轻松带走」那张功能卡） |
+
+原文件本身已经是一个单文件，这次没有拆依赖这一步：图是一组渲染切片，功能卡和字标是画出来的，配乐是一段内联 M4A。
+
+### 逐帧渲染成片
+
+```
+1. 用 Playwright/Puppeteer 打开 mg-product-intro.render.html（视口 1920×1080）
+2. 逐 t（t = i/30，i = 0…888）执行 window.__seek(t)，截图
+3. ffmpeg -framerate 30 -i f_%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p out.mp4
+```
+
+配乐另走一遍：从主文件里把 `window.landianAudio` 这段 base64 解出来写成 `.m4a`，直接混进音轨。
+
+### 三个实现细节（改的时候别踩）
+
+- **22MB 是它的真实体积，不是没压**：七十六张 webp 加三十五张 jpeg 再加两张 png，单张最宽 1920、最大 550KB，加起来十九兆，已经在合理区间。想变小只能降画质，那是另一件事，不要为了体积偷偷改画面。
+- **它本来就能逐帧 seek**：原作者留了 `window.renderFrame(f)`，并把 `?t=` 和 `?scale=2` 做成导出模式（裸画布、无播放条）。出片版只是在它上面套一层 `__seek`，没有动任何绘制代码。`?scale=2` 可以出 3840×2160。
+- **同 t 两次渲染差四个像素**：拿 14.5 秒那帧对拍，两次截图有 4 个像素灰度差不超过 2 级，位置在文字边缘。这是字形亚像素抗锯齿的抖动，不是状态泄漏。隔一帧再回来，差值还是那 4 个像素。
 
 ## 许可
 
