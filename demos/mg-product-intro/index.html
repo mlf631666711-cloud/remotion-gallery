@@ -148,26 +148,36 @@
   </footer>
 </main>
 <script>
-/* iframe 高度 = 内嵌页 #player 的精确底边（画布 16:9 + 播放条），再给 stage 的 2px 边框和 1px 取整余量。
+/* iframe 高度 = 内嵌页 #player 的精确底边（画布 16:9 + 播放条），再加 stage 的 2px 边框和 1px 取整余量。
    不用 body.scrollHeight：它返回取整值，实测内容 612.7px 时它报 612，差这一像素就把条裁掉。
-   内嵌页 body 是块级流（html.embed），#player 高度只由内容决定，不会自己越算越高。 */
+   ★ 必须跟着内层重算，不能只量一次：页面刚载入时 #status 里挂着「正在载入动画」，
+     播放条会因此多折一行；那行字消失后条变矮，量一次的版本会在底下留 70px 空白。
+     同源就能直接观察内层，用 ResizeObserver 盯住 #player 和 #panel。 */
 (function () {
   var stage = document.querySelector('.stage');
   var frame = stage && stage.querySelector('iframe');
   if (!frame) return;
+  var obs = null;
   function fit() {
     var doc;
     try { doc = frame.contentDocument; } catch (e) { return; }
     var player = doc && doc.getElementById('player');
     if (!player) return;
     var r = player.getBoundingClientRect();
-    var need = Math.ceil(r.bottom + (doc.documentElement.scrollTop || 0));
-    if (need > 80) stage.style.height = (need + 3) + 'px';
+    var need = Math.ceil(r.bottom + (doc.documentElement.scrollTop || 0)) + 3;
+    if (need > 80 && Math.abs(need - stage.getBoundingClientRect().height) > 1) {
+      stage.style.height = need + 'px';
+    }
+    if (!obs && window.ResizeObserver) {
+      obs = new ResizeObserver(fit);
+      obs.observe(player);
+      var panel = doc.getElementById('panel');
+      if (panel) obs.observe(panel);
+    }
   }
   frame.addEventListener('load', fit);
   window.addEventListener('resize', fit);
-  setTimeout(fit, 400);
-  setTimeout(fit, 1800);
+  [150, 500, 1200, 2400, 4000, 7000].forEach(function (ms) { setTimeout(fit, ms); });
 })();
 </script>
 </body>
