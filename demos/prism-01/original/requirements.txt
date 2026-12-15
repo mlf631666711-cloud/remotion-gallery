@@ -1,0 +1,5 @@
+numpy>=2.0
+scipy>=1.14
+pillow>=11
+moderngl>=5.12
+opencv-python>=4.10
