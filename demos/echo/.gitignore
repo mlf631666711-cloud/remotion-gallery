@@ -1,0 +1,11 @@
+node_modules/
+qa/
+__pycache__/
+*.pyc
+original/work/
+original/*.mp4
+original/*.wav
+ECHO-*.html
+*.zip
+.DS_Store
+Thumbs.db

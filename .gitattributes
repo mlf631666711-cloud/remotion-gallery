@@ -1,0 +1,12 @@
+*.blend binary
+*.glb binary
+*.npz binary
+*.npy binary
+*.mp4 binary
+*.mp3 binary
+*.wav binary
+*.webp binary
+*.zip binary
+*.png binary
+*.jpg binary
+demos/*/index.html -text
