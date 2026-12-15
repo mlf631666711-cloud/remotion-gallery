@@ -1,82 +1,45 @@
 # Remotion Gallery
 
-**单文件 HTML 动画作品集 · Single-file HTML animation showcase**
-
 **中文** · [English](README.en.md)
 
-![Remotion Gallery](preview.png)
+**[进入 Demo 画廊](https://mlf631666711-cloud.github.io/remotion-gallery/)　·　[制作提示词 + 源码](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source)**
 
-▶ **在线直接看（点开即播）**：<https://mlf631666711-cloud.github.io/remotion-gallery/>
+全部 · 14　 / 　[GPT · 11](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT)　 / 　[DeepSeek · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=DeepSeek)　 / 　[Claude · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Claude)　 / 　[Gemini · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Gemini)
 
-这里放我们做的 HTML 动画。每个作品都是一份零依赖的单文件 HTML：双击就播，不用构建，源码能读。有现成成片的附 MP4；音轨是现场合成的，就只交 HTML。
+[![Remotion Gallery](preview.png)](https://mlf631666711-cloud.github.io/remotion-gallery/)
+
+先选模型，再切换 Demo 与制作资料。每张卡片都可下载单部作品的网页源码。07–14 另有可复制的制作提示词和交互式 3D 演示。
 
 ## 作品
 
-| # | 作品 | 时长 | 在线看 | 源码 |
-|---|---|---|---|---|
-| 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | 10.4s | [▶ 播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | [目录](demos/mag7-market-cap-race/) |
-| 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [目录](demos/pulse-mg-promo/) |
-| 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [目录](demos/voice-to-animation/) |
-| 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [目录](demos/motion-library-promo/) |
-| 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | 34s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | [目录](demos/halo-webstage-promo/) |
-| 06 | MG产品介绍<br /><sub>Landian L01 · A 29-second Product Intro</sub> | 29.63s | [▶ 即点即看](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/) | [目录](demos/mg-product-intro/) |
+| # | 作品 | 模型 | 时长 | 在线看 | 制作提示词 | 源码 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | [DeepSeek](https://mlf631666711-cloud.github.io/remotion-gallery/?model=DeepSeek) | 10.4s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/mag7-market-cap-race.zip) · [目录](demos/mag7-market-cap-race/) |
+| 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | [Claude](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Claude) | 29s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/pulse-mg-promo.zip) · [目录](demos/pulse-mg-promo/) |
+| 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 52s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/voice-to-animation.zip) · [目录](demos/voice-to-animation/) |
+| 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 40.56s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/motion-library-promo.zip) · [目录](demos/motion-library-promo/) |
+| 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | [Gemini](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Gemini) | 34s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/halo-webstage-promo.zip) · [目录](demos/halo-webstage-promo/) |
+| 06 | MG产品介绍<br /><sub>Landian L01 · A 29-second Product Intro</sub> | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 29.63s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/mg-product-intro.zip) · [目录](demos/mg-product-intro/) |
+| 07 | ECHO · 回响 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/echo/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=echo) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/echo.zip) · [目录](demos/echo/) |
+| 08 | ZAP! 01 · 开罐开跳 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/zap-01/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=zap-01) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/zap-01.zip) · [目录](demos/zap-01/) |
+| 09 | MOKA-MINI · 晨光小调 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 24s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/moka-mini/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=moka-mini) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/moka-mini.zip) · [目录](demos/moka-mini/) |
+| 10 | 山岚 · 智能香薰机 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/shanlan/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=shanlan) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/shanlan.zip) · [目录](demos/shanlan/) |
+| 11 | PRISM-01 · 蓝牙解码器 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 16s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/prism-01/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=prism-01) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prism-01.zip) · [目录](demos/prism-01/) |
+| 12 | Melo · 口袋里的唱片机 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 38s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/melo/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=melo) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/melo.zip) · [目录](demos/melo/) |
+| 13 | 夜航 FM · 把城市调成海 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 32s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/nightwave-fm/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=nightwave-fm) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/nightwave-fm.zip) · [目录](demos/nightwave-fm/) |
+| 14 | TIKO · 随手一拍，自成一曲 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [播放](https://mlf631666711-cloud.github.io/remotion-gallery/demos/tiko/) | [查看并复制](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=tiko) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/tiko.zip) · [目录](demos/tiko/) |
 
-## 目录结构
+## 下载与运行
 
-```
-.
-├── index.html                      # 画廊首页（卡片墙）
-├── preview.png                     # 仓库封面 / 社交分享图
-├── favicon.svg
-├── README.md  README.en.md  LICENSE
-└── demos/
-    ├── mag7-market-cap-race/       # 作品 01
-    │   ├── index.html              # 详情页（在线播放 + 入口）
-    │   ├── effects.html            # 主文件：双击即播
-    │   ├── effects.render.html     # 出片用：可逐帧 seek
-    │   ├── mag7_1920x1080.mp4      # 成片
-    │   ├── preview.png             # 1920×1080 落版静帧
-    │   └── thumb.png               # 960 宽卡片缩略图
-    ├── pulse-mg-promo/             # 作品 02
-    │   ├── index.html              # 详情页（内嵌动画，打开即在播）
-    │   ├── pulse-mg-promo.html     # 主文件：双击即播
-    │   ├── pulse-mg-promo.render.html   # 出片用：可逐帧 seek
-    │   ├── preview.png             # 1920×1080 静帧
-    │   └── thumb.png               # 960 宽卡片缩略图
-    ├── voice-to-animation/         # 作品 03
-    │   ├── index.html              # 详情页
-    │   ├── voice-to-animation.html # 主文件：双击即播，自带播放条
-    │   ├── voice-to-animation.render.html   # 出片用：可逐帧 seek
-    │   ├── preview.png             # 1920×1080 静帧
-    │   └── thumb.png               # 960 宽卡片缩略图
-    ├── motion-library-promo/       # 作品 04
-    │   ├── index.html              # 详情页
-    │   ├── motion-library-promo.html # 主文件：自带分镜 / 倍速 / 音轨开关
-    │   ├── motion-library-promo.render.html   # 出片用：可逐帧 seek
-    │   ├── preview.png             # 1920×1080 静帧
-    │   └── thumb.png               # 960 宽卡片缩略图
-    ├── halo-webstage-promo/        # 作品 05
-    │   ├── index.html              # 详情页（iframe 用 ?embed=1）
-    │   ├── halo-webstage-promo.html # 主文件：截图与音效都已内联，2.3MB
-    │   ├── halo-webstage-promo.render.html   # 出片用：剥掉音频，留 6 张截图
-    │   ├── preview.png             # 1920×1080 静帧（t=8.0 模块下落拼页）
-    │   └── thumb.png               # 960 宽卡片缩略图
-    └── mg-product-intro/           # 作品 06
-        ├── index.html              # 详情页（iframe 用 ?embed=1）
-        ├── mg-product-intro.html   # 主文件：113 张图 + 字体 + 配乐全内联，22MB
-        ├── mg-product-intro.render.html   # 出片用：切掉配乐与播放条
-        ├── preview.png             # 1920×1080 静帧（t=13.0 功能卡）
-        └── thumb.png               # 960 宽卡片缩略图
-```
+将单部 ZIP 完整解压，在浏览器中打开 index.html。保留文件夹层级和同级媒体文件。演示不依赖外部 CDN。
 
-## 所有作品共同遵守的约定
+- **01–06** 附独立播放 HTML 与可逐帧定位的 .render.html。仅提供源码，保留原来的观看网址和编号。
+- **07–14** 附成片、Three.js 交互演示、可编辑网页源码、模型、声音与提示词。在解压目录依次运行 npm ci 和 npm run build 可重新生成单文件 Demo。3D 实验室需要 WebGL 2，可导出当前姿态的静态 GLB。
+- **原片工程** 位于各新作品的 original 目录。Blender、着色器及程序化制作文件的使用方法见作品 README。体积较大的原始工程素材在仓库中单独提供。ECHO 附最初创作指令，其余七部的提示词根据成片和工程整理。
 
-- **零依赖**：不引 CDN、不装包。一份 HTML 丢进浏览器就能跑。
-- **一作品两版本**：`.html` 给你看，`.render.html` 给出片用。后者暴露 `window.__seek(t)` 与 `window.__duration`，剥掉 CSS 动画和累积状态，保证同一个 `t` 反复渲染结果一致。
-- **详情页可播**：每个 `demos/<slug>/index.html` 都能直接播，并带返回画廊的入口。
-- **成片命名**：`<slug>_1920x1080.mp4`，1920×1080 / 30fps / H.264。声音如果是 Web Audio 现场合成的，就只交 HTML，不用为了凑格式补一个静音 mp4。
+## 维护画廊
 
----
+首页读取 gallery/data.js。将作品放入 demos 下的同名目录，在 [catalog.json](gallery/catalog.json) 增加信息，然后在仓库根目录运行 python gallery/build.py。脚本会读取可选的 PROMPTS.md，并更新索引和源码包。命令后附作品目录名可只重建该作品的 ZIP。运行 python -m http.server 8000 --bind 127.0.0.1 可在本地预览。
 
 ## 作品 01 · 科技七雄 · 十年市值赛跑
 
@@ -305,4 +268,4 @@
 
 ## 许可
 
-代码可自由参考 / remix。各作品的数据为公开来源整理，署名见作品小节。
+仓库自有代码沿用 [MIT 许可](LICENSE)。Three.js 声明见相应作品的 THREE-LICENSE.txt。录音来源见 [MOKA-MINI 声音署名](demos/moka-mini/original/credits.md)。第三方录音、字体、图片等素材遵循其各自的许可条件。

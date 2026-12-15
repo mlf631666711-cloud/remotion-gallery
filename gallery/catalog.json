@@ -1,0 +1,16 @@
+[
+  {"slug":"mag7-market-cap-race","title":"科技七雄 · 十年市值赛跑","en":"Magnificent 7 · Market Cap Race","model":"DeepSeek","seconds":10.4,"tag":"数据可视化","intro":"从 2014 到 2024，七家科技公司的市值随着年份实时换位。"},
+  {"slug":"pulse-mg-promo","title":"Pulse · 消息工作台","en":"Pulse · A 29-second MG Promo","model":"Claude","seconds":29,"tag":"产品动效","intro":"四散的消息落进一个收件箱，拖动看板，把一周的进度写成周报。"},
+  {"slug":"voice-to-animation","title":"语音转动画","en":"Voice to Animation","model":"GPT","seconds":52,"tag":"字体动效","intro":"从一个「说」字开始，让声波、工作台和画面墙接力完成一段口播。"},
+  {"slug":"motion-library-promo","title":"动效库宣传片","en":"Motion Library Promo","model":"GPT","seconds":40.56,"tag":"Canvas","intro":"从「下一镜怎么演」到铺满屏幕的动效墙，让每次搜索都成为转场。"},
+  {"slug":"halo-webstage-promo","title":"Halo WebStage","en":"Halo WebStage","model":"Gemini","seconds":34,"tag":"网页动效","intro":"十三个模块逐块落成网页，从采集、悬停和高光区域一直演示到导出。"},
+  {"slug":"mg-product-intro","title":"Landian L01 · 磁吸随行灯","en":"Landian L01","model":"GPT","seconds":29.63,"tag":"产品展示","intro":"灯头、扩散罩、旋钮与底座逐件拆开，最后靠磁吸归位。"},
+  {"slug":"echo","title":"ECHO · 回响","en":"ECHO","model":"GPT","seconds":30,"tag":"几何动效","intro":"一颗红球从字母 O 中跳出，让球阵、花轮和金属结依次回应。"},
+  {"slug":"zap-01","title":"ZAP! 01 · 开罐开跳","en":"ZAP! 01","model":"GPT","seconds":30,"tag":"黑胶拼贴","intro":"唱针落下，黑胶的圆心变成罐顶，再化成橙片与扬声器。"},
+  {"slug":"moka-mini","title":"MOKA-MINI · 晨光小调","en":"MOKA-MINI","model":"GPT","seconds":24,"tag":"黏土定格","intro":"三颗豆子跳入豆仓，一只小花杯伴着木琴声来到出水口。"},
+  {"slug":"shanlan","title":"山岚 · 智能香薰机","en":"Shanlan Diffuser","model":"GPT","seconds":30,"tag":"东方静物","intro":"晨光扫过瓷面，一缕水雾沿山纹飘起，把窗前的静物带入远山。"},
+  {"slug":"prism-01","title":"PRISM-01 · 蓝牙解码器","en":"PRISM-01","model":"GPT","seconds":16,"tag":"机械解构","intro":"穿过外壳的孔阵，沿线圈和电路板拆开机身，最后回到点阵屏。"},
+  {"slug":"melo","title":"Melo · 口袋里的唱片机","en":"Melo","model":"GPT","seconds":38,"tag":"音乐设计","intro":"旋钮、唱片与字形共用一个圆心，带出铝壳、声场与三种配色。"},
+  {"slug":"nightwave-fm","title":"夜航 FM · 把城市调成海","en":"Nightwave FM","model":"GPT","seconds":32,"tag":"像素叙事","intro":"雨夜里，黑猫拨动收音机。路灯化作海面的光，一头鲸跃入银河。"},
+  {"slug":"tiko","title":"TIKO · 随手一拍，自成一曲","en":"TIKO","model":"GPT","seconds":30,"tag":"节拍动效","intro":"八枚鼓垫、指示灯和波形共用一张节拍表，按键与乐声一起起落。"}
+]

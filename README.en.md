@@ -1,82 +1,45 @@
 # Remotion Gallery
 
-**Single-file HTML animation showcase**
-
 [中文](README.md) · **English**
 
-![Remotion Gallery](preview.png)
+**[Watch demos](https://mlf631666711-cloud.github.io/remotion-gallery/)　·　[Prompts and source](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source)**
 
-▶ **Live gallery, plays in the browser**: <https://mlf631666711-cloud.github.io/remotion-gallery/>
+All · 14　 / 　[GPT · 11](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT)　 / 　[DeepSeek · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=DeepSeek)　 / 　[Claude · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Claude)　 / 　[Gemini · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Gemini)
 
-We build HTML animations. Each one is a single zero-dependency file: double-click and it plays, no build step, the source stays readable. Where a rendered video exists we ship the MP4; where the audio is synthesized live, we ship the HTML and say so.
+[![Remotion Gallery](preview.png)](https://mlf631666711-cloud.github.io/remotion-gallery/)
+
+Choose a model, then switch between the demo grid and the source browser. Each card offers an individual ZIP. Entries 07–14 also include the production prompts and an interactive 3D study.
 
 ## Demos
 
-| # | Demo | Length | Watch | Source |
-|---|---|---|---|---|
-| 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | 10.4s | [▶ Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | [Folder](demos/mag7-market-cap-race/) |
-| 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | 29s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | [Folder](demos/pulse-mg-promo/) |
-| 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | 52s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | [Folder](demos/voice-to-animation/) |
-| 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | 40.56s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | [Folder](demos/motion-library-promo/) |
-| 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | 34s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | [Folder](demos/halo-webstage-promo/) |
-| 06 | MG产品介绍<br /><sub>Landian L01 · A 29-second Product Intro</sub> | 29.63s | [▶ Plays on open](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/) | [Folder](demos/mg-product-intro/) |
+| # | Demo | Model | Length | Watch | Prompts | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | 科技七雄 · 十年市值赛跑<br /><sub>Magnificent 7 · Market Cap Race</sub> | [DeepSeek](https://mlf631666711-cloud.github.io/remotion-gallery/?model=DeepSeek) | 10.4s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mag7-market-cap-race/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/mag7-market-cap-race.zip) · [Files](demos/mag7-market-cap-race/) |
+| 02 | Pulse · 29 秒 MG 宣传片<br /><sub>Pulse · A 29-second MG Promo</sub> | [Claude](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Claude) | 29s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/pulse-mg-promo/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/pulse-mg-promo.zip) · [Files](demos/pulse-mg-promo/) |
+| 03 | MG 宣传片——语音转动画<br /><sub>Voice to Animation · A 52-second MG Promo</sub> | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 52s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/voice-to-animation/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/voice-to-animation.zip) · [Files](demos/voice-to-animation/) |
+| 04 | MG动画-动效库宣传<br /><sub>Motion Library Promo · A 40-second Canvas Film</sub> | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 40.56s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/motion-library-promo/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/motion-library-promo.zip) · [Files](demos/motion-library-promo/) |
+| 05 | MG 宣传片——Halo WebStage<br /><sub>Halo WebStage · A 34-second Product Film</sub> | [Gemini](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Gemini) | 34s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/halo-webstage-promo/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/halo-webstage-promo.zip) · [Files](demos/halo-webstage-promo/) |
+| 06 | MG产品介绍<br /><sub>Landian L01 · A 29-second Product Intro</sub> | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 29.63s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/mg-product-intro/) | — | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/mg-product-intro.zip) · [Files](demos/mg-product-intro/) |
+| 07 | ECHO | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/echo/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=echo) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/echo.zip) · [Files](demos/echo/) |
+| 08 | ZAP! 01 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/zap-01/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=zap-01) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/zap-01.zip) · [Files](demos/zap-01/) |
+| 09 | MOKA-MINI | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 24s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/moka-mini/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=moka-mini) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/moka-mini.zip) · [Files](demos/moka-mini/) |
+| 10 | Shanlan Diffuser | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/shanlan/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=shanlan) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/shanlan.zip) · [Files](demos/shanlan/) |
+| 11 | PRISM-01 | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 16s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/prism-01/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=prism-01) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prism-01.zip) · [Files](demos/prism-01/) |
+| 12 | Melo | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 38s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/melo/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=melo) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/melo.zip) · [Files](demos/melo/) |
+| 13 | Nightwave FM | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 32s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/nightwave-fm/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=nightwave-fm) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/nightwave-fm.zip) · [Files](demos/nightwave-fm/) |
+| 14 | TIKO | [GPT](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT) | 30s | [Play](https://mlf631666711-cloud.github.io/remotion-gallery/demos/tiko/) | [Copy](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source&work=tiko) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/tiko.zip) · [Files](demos/tiko/) |
 
-## Repository layout
+## Download and run
 
-```
-.
-├── index.html                      # Gallery home (card wall)
-├── preview.png                     # Repo cover / social preview
-├── favicon.svg
-├── README.md  README.en.md  LICENSE
-└── demos/
-    ├── mag7-market-cap-race/       # Demo 01
-    │   ├── index.html              # Detail page (player + entry points)
-    │   ├── effects.html            # Main file: double-click to play
-    │   ├── effects.render.html     # Export build: frame-seekable
-    │   ├── mag7_1920x1080.mp4      # Rendered video
-    │   ├── preview.png             # 1920×1080 end-card still
-    │   └── thumb.png               # 960px card thumbnail
-    ├── pulse-mg-promo/             # Demo 02
-    │   ├── index.html              # Detail page (animation embedded, plays on open)
-    │   ├── pulse-mg-promo.html     # Main file: double-click to play
-    │   ├── pulse-mg-promo.render.html   # Export build: frame-seekable
-    │   ├── preview.png             # 1920×1080 still
-    │   └── thumb.png               # 960px card thumbnail
-    ├── voice-to-animation/         # Demo 03
-    │   ├── index.html              # Detail page
-    │   ├── voice-to-animation.html # Main file: double-click to play, own control bar
-    │   ├── voice-to-animation.render.html   # Export build: frame-seekable
-    │   ├── preview.png             # 1920×1080 still
-    │   └── thumb.png               # 960px card thumbnail
-    ├── motion-library-promo/       # Demo 04
-    │   ├── index.html              # Detail page
-    │   ├── motion-library-promo.html # Main file: shot list / speed / audio switches
-    │   ├── motion-library-promo.render.html   # Export build: frame-seekable
-    │   ├── preview.png             # 1920×1080 still
-    │   └── thumb.png               # 960px card thumbnail
-    ├── halo-webstage-promo/        # Demo 05
-    │   ├── index.html              # Detail page (iframe uses ?embed=1)
-    │   ├── halo-webstage-promo.html # Main file: captures and sfx inlined, 2.3MB
-    │   ├── halo-webstage-promo.render.html   # Export build: audio stripped, 6 captures kept
-    │   ├── preview.png             # 1920×1080 still (t=8.0, modules mid-drop)
-    │   └── thumb.png               # 960px card thumbnail
-    └── mg-product-intro/           # Demo 06
-        ├── index.html              # Detail page (iframe uses ?embed=1)
-        ├── mg-product-intro.html   # Main file: 113 images, fonts, score all inlined, 22MB
-        ├── mg-product-intro.render.html   # Export build: score and player stripped
-        ├── preview.png             # 1920×1080 still (t=13.0, feature card)
-        └── thumb.png               # 960px card thumbnail
-```
+Extract a ZIP and open index.html in a current browser. Keep the media alongside the HTML. All demos run without an external CDN.
 
-## House rules every demo follows
+- **01–06** include the standalone HTML and a frame-seekable render version. The source browser only offers code for these six works.
+- **07–14** include a film, a Three.js viewer, editable web source, models, audio and prompts. Run npm ci followed by npm run build in the extracted folder to rebuild the standalone Demo. The 3D lab needs WebGL 2. Its GLB export captures a static mesh.
+- **Production projects** live in each new demo’s original directory. Look there for the Blender scenes or procedural source and read the project README before rendering. Large original assets live in the repository separately from the web ZIPs. ECHO includes its original brief. The other seven prompt sets were reconstructed from their films and project files.
 
-- **No dependencies.** No CDN, no packages. Drop one HTML file into a browser and it runs.
-- **Two builds per demo.** The `.html` is for watching; the `.render.html` is for exporting. The export build exposes `window.__seek(t)` and `window.__duration`, with CSS animation and accumulated state stripped out, so the same `t` renders identically every run.
-- **Detail pages play.** Every `demos/<slug>/index.html` plays on open and links back to the gallery.
-- **Video naming.** `<slug>_1920x1080.mp4`, 1920×1080 / 30fps / H.264. If the audio comes from Web Audio, skip the MP4. A silent render of a piece built on sound isn't the piece.
+## Maintain the gallery
 
----
+The home page reads gallery/data.js. Add an entry to [catalog.json](gallery/catalog.json), put the demo in demos/slug, then run python gallery/build.py from the repository root. The script picks up PROMPTS.md when present and rebuilds the ZIPs. To update just one ZIP and the catalog, append its slug to the command. For local testing run python -m http.server 8000 --bind 127.0.0.1.
 
 ## Demo 01 · Magnificent 7 · A Decade of Market Cap Race
 
@@ -305,4 +268,4 @@ The score is a separate pass: decode the `window.landianAudio` base64 into an `.
 
 ## License
 
-Code is free to study and remix. Data in each demo comes from public sources; credits sit in the demo section.
+The repository's original code uses the [MIT License](LICENSE). See each project's THREE-LICENSE.txt and the [MOKA-MINI audio credits](demos/moka-mini/original/credits.md). Third-party recordings, fonts, images and other materials retain their respective terms.
