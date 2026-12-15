@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2">
+<meta name="description" content="山岚 · 智能香薰机 · 瓷器与山水。原片、交互模型和制作提示词。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff4024'/%3E%3C/svg%3E">
+<title>山岚 · 一缕成岚 — Motion Study 04</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header>
+  <div class="identity"><strong>山岚<em></em></strong><span>智能香薰机<small>STUDY 04</small></span></div>
+  <nav aria-label="演示模式">
+    <button id="filmTab" aria-pressed="true">原片放映</button>
+    <button id="labTab" aria-pressed="false">3D 实验室</button>
+  </nav>
+  <button class="open" id="openPrompt">制作提示词 <i data-icon="arrow"></i></button>
+</header>
+<main>
+  <section id="theater" aria-label="山岚 交互播放器">
+    <div class="workbench">
+      <div id="stage">
+        <video playsinline id="video" preload="metadata" aria-label="山岚 · 一缕成岚原片"></video>
+        <canvas id="view" hidden aria-label="三维实时画面，可拖动旋转"></canvas>
+        <button id="cover" aria-label="从头播放 山岚">
+          <span class="filmCta"><i data-icon="play"></i> 播放短片</span>
+          <span class="data">00:30 &nbsp; / &nbsp; 瓷器与山水</span>
+        </button>
+        <span id="wait" hidden>正在加载模型…</span>
+        <div id="notice" role="status" hidden></div>
+      </div>
+      <aside id="editor" hidden>
+        <div class="editorTop">
+          <div><small id="meshNo"></small><h1 id="meshName"></h1></div>
+          <button id="reset" class="tool" title="重置视角与参数" aria-label="重置视角与参数"><i data-icon="reset"></i></button>
+        </div>
+        <div class="adjust">
+          <label for="sizeGain">宽度 <output id="sizeOut"></output></label>
+          <input id="sizeGain" type="range" min="45" max="165" value="100">
+          <label for="deformation">瓶高 <output id="defOut"></output></label>
+          <input id="deformation" type="range" min="-100" max="100" value="0">
+          <label for="zoom">缩放 <output id="zoomOut"></output></label>
+          <input id="zoom" type="range" min="35" max="240" value="100">
+        </div>
+        <div class="surface">
+          <p>材质</p>
+          <div id="swatches" aria-label="材质">
+            <button aria-pressed="true"><b></b>原始</button>
+            <button aria-pressed="false"><b></b>镀铬</button>
+            <button aria-pressed="false"><b></b>陶瓷</button>
+            <button aria-pressed="false"><b></b>朱红</button>
+          </div>
+        </div>
+        <div class="options">
+          <button aria-pressed="false" id="wire"><i data-icon="cube"></i>线框</button>
+          <button aria-pressed="false" id="turn"><i data-icon="orbit"></i>自转</button>
+        </div>
+        <div class="actions">
+          <button class="black" id="saveModel" title="导出当前时刻的静态网格与近似材质"><i data-icon="download"></i>导出模型 · GLB</button>
+          <small>拖动旋转 · 双击复位 · 导出静态模型</small>
+        </div>
+      </aside>
+    </div>
+    <div id="controls">
+      <button id="play" title="播放 / 暂停（空格）" aria-label="播放"><i data-icon="play"></i></button>
+      <span id="stamp">00:00</span>
+      <input type="range" min="0" max="900" step="1" value="0" id="progress" aria-label="播放位置">
+      <span class="total">00:30</span>
+      <button class="tool" id="volume" title="静音（M）" aria-label="静音"><i data-icon="loud"></i></button>
+      <button class="tool" id="loop" title="循环播放（L）" aria-label="循环播放" aria-pressed="true"><i data-icon="loop"></i></button>
+      <button class="tool" id="fullscreen" title="全屏（F）" aria-label="切换全屏"><i data-icon="expand"></i></button>
+    </div>
+  </section>
+  <section id="reel" aria-label="镜头定位"></section>
+  <footer><span>山岚 &nbsp; / &nbsp; MOTION STUDY 04</span><span id="engine">30 SEC &nbsp; · &nbsp; 30 FPS &nbsp; · &nbsp; STEREO</span></footer>
+</main>
+<dialog id="prompts" aria-label="制作提示词">
+  <div class="promptHead">
+    <h2>制作提示词</h2>
+    <button id="closePrompt" class="tool" aria-label="关闭"><i data-icon="close"></i></button>
+  </div>
+  <div class="choices"><button aria-pressed="true">成片复现</button><button>画面与声音</button><button>网页制作</button></div>
+  <pre id="prose"></pre>
+  <div class="promptFoot">
+    <button id="textDownload"><i data-icon="download"></i>保存全部</button>
+    <button class="black" id="copy"><i data-icon="copy"></i>复制当前提示词</button>
+  </div>
+</dialog>
+<script>/* BUNDLE */</script>
+</body></html>
+

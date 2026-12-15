@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+*.zip
+*.npz.tmp
+parts.npz
+original/project/SHANLAN-clean.mp4
+*-Demo.html
+*-Study.html
+.DS_Store
+Thumbs.db

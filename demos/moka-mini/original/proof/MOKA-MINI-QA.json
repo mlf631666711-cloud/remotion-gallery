@@ -1,0 +1,31 @@
+{
+  "file": "MOKA-MINI.mp4",
+  "bytes": 65451786,
+  "sha256": "37c945d99175c29b622f06a1de48b7016d5f0859e5d2988acf95af1465a57be3",
+  "duration": 24,
+  "video": "1920 x 1080 / H.264 / 24 fps / 12 poses per second",
+  "frame_count": 576,
+  "max_luma_difference_between_holds": 0.058,
+  "median_luma_difference_between_holds": 0.003,
+  "median_luma_difference_between_poses": 6.672,
+  "cut_luma_deltas": {
+    "24": 46.77,
+    "48": 39.72,
+    "72": 36.28,
+    "102": 55.09,
+    "132": 88.68,
+    "150": 62.38,
+    "186": 51.28,
+    "204": 40.07,
+    "234": 46.61
+  },
+  "brightness_range": [
+    43.66,
+    147.83
+  ],
+  "audio": "AAC 48 kHz stereo",
+  "mix_vs_AAC_correlation": 0.999686,
+  "mix_vs_AAC_offset_samples": 0,
+  "LUFS": -16.2,
+  "true_peak_dBTP": -1.8
+}
