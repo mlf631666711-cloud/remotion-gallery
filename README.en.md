@@ -10,6 +10,9 @@ All · 14　 / 　[GPT · 11](https://mlf631666711-cloud.github.io/remotion-gall
 
 Choose a model, then switch between the demo grid and the source browser. Each card offers an individual ZIP. Entries 07–14 also include the production prompts and an interactive 3D study.
 
+
+For projects 07–14, copy the creator’s prompt from the demo card or open the source view to switch between the creator’s prompt and the production breakdown. The sample film may differ from the requested duration.
+
 ## Demos
 
 | # | Demo | Model | Length | Watch | Prompts | Source |

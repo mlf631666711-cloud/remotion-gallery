@@ -36,7 +36,7 @@
   const resources = row => url({view:'source',work:row.slug});
   const badge = row => '<span class="model '+row.model+'">'+row.model+'</span>';
   const download = row => '<a class="action download" href="downloads/'+row.slug+'.zip" download title="网页源码 · '+row.mb+' MB" aria-label="下载源码 · '+esc(row.title)+'">'+down+'下载源码</a>';
-  const copyButton = row => row.prompt ? '<button class="action copy" type="button" data-copy="'+row.slug+'" aria-label="复制提示词 · '+esc(row.title)+'">'+copy+'复制提示词</button>' : '';
+  const copyButton = row => row.prompt ? '<button class="action copy" type="button" data-copy="'+row.slug+'" aria-label="复制人工提示词 · '+esc(row.title)+'">'+copy+'复制人工提示词</button>' : '';
   function card(row,i) {
     const title = esc(row.title);
     return '<article id="work-'+row.slug+'">' +
@@ -49,22 +49,21 @@
     const r = selected;
     const list = visible.map(w => '<a data-route data-work="'+w.slug+'" href="'+resources(w)+'" '+(w===r?'aria-current="true"':'')+'><img src="'+cover(w)+'" alt=""><span><strong>'+esc(w.title)+'</strong><small>'+w.model+' &nbsp;·&nbsp; '+(w.prompt?'提示词 + 源码':'源码')+'</small></span></a>').join('');
     const picker = visible.map(w => '<option value="'+w.slug+'" '+(w===r?'selected':'')+'>#'+w.id+'　'+esc(w.title)+'</option>').join('');
-    const body = r.prompt ? r.prompt.split(/\n(?=## )/).map((part,i) => {
-      const [title,...rest] = part.trim().split('\n');
-      if (i===0) return '<p class="note">'+esc(rest.join('\n').trim())+'</p>';
-      return '<section><h3>'+esc(title.replace(/^## /,''))+'</h3><div class="prompt">'+esc(rest.join('\n').trim())+'</div></section>';
-    }).join('') : '';
+    const body = r.prompt ? '<div class="versions" role="group" aria-label="提示词版本">'+
+      '<button type="button" aria-pressed="true" data-version="prompt">人工提示词</button>'+
+      '<button type="button" aria-pressed="false" data-version="breakdown">拆解提示词</button></div>' : '';
     return '<div class="library"><aside aria-label="选择作品">'+list+'</aside>'+
       '<select id="pick" aria-label="选择作品">'+picker+'</select><div class="reader">'+
       '<div class="detail"><a class="mini" href="'+open(r)+'"><img src="'+cover(r)+'" alt="播放 '+esc(r.title)+'">'+play+'</a>'+
       '<div><div class="info">'+badge(r)+'<span>'+r.tag+' · '+clock(r)+'</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.intro)+'</p></div></div>'+
-      '<div class="actions">'+copyButton(r)+download(r)+'<span class="size">ZIP · '+r.mb+' MB</span></div>'+
+      body+'<div class="actions">'+copyButton(r)+download(r)+'<span class="size">ZIP · '+r.mb+' MB</span></div>'+
       '<div class="files"><a href="'+open(r)+'">'+play+'播放 Demo</a><a target="_blank" rel="noopener" href="'+root+r.slug+'">GitHub 源码 '+arrow+'</a>'+
       (r.prompt?'<a href="'+root+r.slug+'/original" target="_blank" rel="noopener">原片工程 '+arrow+'</a>':'')+'</div>'+
-      (r.prompt ? '<div class="prose">'+body+'</div>' :
+      (r.prompt ? '<div class="prose"><div class="prompt" tabindex="0">'+esc(r.prompt)+'</div></div>' :
         '<div class="legacy"><h3>源码包内容</h3><p>解压后用浏览器打开 index.html 即可观看。主文件保留播放与交互，另附可按时间定位的 .render.html，便于逐帧出片。</p></div>')+'</div></div>';
   }
   function render() {
+    clearTimeout(timer);$('#toast').hidden=true;
     read();
     document.title = (state.view==='source' ? selected.title+' · 源码' : (state.model||'全部')+' · Demo')+' | Remotion Gallery';
     document.querySelectorAll('[data-view]').forEach(link=>{
@@ -97,12 +96,13 @@
     document.querySelector(focusSelector || 'main')?.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
-  async function copyPrompt(row) {
-    if (!row?.prompt) return;
+  async function copyPrompt(row,version='prompt') {
+    const value = row?.[version];
+    if (!value) return;
     let ok=false;
-    try {await navigator.clipboard.writeText(row.prompt);ok=true;} catch {
+    try {await navigator.clipboard.writeText(value);ok=true;} catch {
       const field=document.createElement('textarea');
-      field.value=row.prompt;
+      field.value=value;
       field.style.cssText='position:fixed;inset:0;opacity:0';
       const previous=document.activeElement;
       document.body.appendChild(field);
@@ -111,18 +111,31 @@
       field.remove(); previous?.focus({preventScroll:true});
     }
     if(!ok) {
-      $('#manual textarea').value=row.prompt;
+      $('#manual textarea').value=value;
       $('#manual').showModal(); $('#manual textarea').select();
       return;
     }
     clearTimeout(timer);
-    $('#toast').textContent='已复制「'+row.title+'」的全部提示词';
+    $('#toast').textContent='已复制「'+row.title+'」的'+(version==='breakdown'?'拆解提示词':'人工提示词');
     $('#toast').hidden=false;
     timer=setTimeout(()=>$('#toast').hidden=true,2300);
   }
   document.addEventListener('click',e=>{
+    const choice=e.target.closest('[data-version]');
+    if(choice) {
+      clearTimeout(timer);$('#toast').hidden=true;
+      const version=choice.dataset.version;
+      document.querySelectorAll('.versions button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===choice)));
+      const button=$('.reader [data-copy]');
+      button.dataset.kind=version;
+      const label='复制'+choice.textContent;
+      button.innerHTML=copy+label;
+      button.setAttribute('aria-label',label+' · '+selected.title);
+      $('.reader .prompt').textContent=selected[version];
+      return;
+    }
     const copyEl=e.target.closest('[data-copy]');
-    if(copyEl) return copyPrompt(works.find(w=>w.slug===copyEl.dataset.copy));
+    if(copyEl) return copyPrompt(works.find(w=>w.slug===copyEl.dataset.copy),copyEl.dataset.kind);
     const a=e.target.closest('[data-route]');
     if(!a||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
     e.preventDefault();

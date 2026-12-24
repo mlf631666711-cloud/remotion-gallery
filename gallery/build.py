@@ -66,7 +66,7 @@ npm ci
 npm run build
 ~~~
 
-src 存放可编辑的播放器与 Three.js 场景，project.json 记录镜头与时间轴，examples 存放模型，assets 存放配乐与封面。PROMPTS.md 为制作提示词。输出的 Demo 单文件内嵌影片和模型，Study 单文件仅带实时模型与配乐。
+src 存放可编辑的播放器与 Three.js 场景，project.json 记录镜头与时间轴，examples 存放模型，assets 存放配乐与封面。PROMPTS.md 收录人工提示词和拆解提示词。输出的 Demo 单文件内嵌影片和模型，Study 单文件仅带实时模型与配乐。
 
 ## 原片工程
 
@@ -95,7 +95,11 @@ def main():
         assert (folder / row["thumb"]).is_file() and (folder / "index.html").is_file()
         prompts = folder / "PROMPTS.md"
         if prompts.is_file():
-            row["prompt"] = prompts.read_text("utf-8-sig").strip()
+            doc = prompts.read_text("utf-8-sig").strip()
+            sections = re.split(r"^## (.+)$", doc, flags=re.M)
+            assert sections[1::2] == ["人工提示词", "拆解提示词"], slug
+            row["prompt"], row["breakdown"] = [v.strip() for v in sections[2::2]]
+            assert row["prompt"] and row["breakdown"], slug
         out = ROOT / "downloads" / (slug + ".zip")
         if len(sys.argv) == 1 or slug in sys.argv[1:] or not out.exists():
             archive(row, folder, out)

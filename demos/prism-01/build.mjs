@@ -11,7 +11,7 @@ const cfg=JSON.parse(read('project.json'));
 const data=(f,t)=>'data:'+t+';base64,'+fs.readFileSync(f).toString('base64');
 const html=read('src/page.html').replace('/* STYLES */',()=>read('src/style.css'));
 const prompts=read('PROMPTS.md').split(/^## .+$/gm).slice(1).map(s=>s.trim());
-if(prompts.length!==3)throw Error('Expected 3 second-level headings in PROMPTS.md');
+if(prompts.length!==2)throw Error('Expected human and breakdown prompts in PROMPTS.md');
 const zip=gzipSync(fs.readFileSync('examples/'+cfg.id+'.glb'),{level:6}).toString('base64');
 const assets={cover:data('assets/cover.webp','image/webp'),reel:data('assets/strip.webp','image/webp')};
 const bundle=await build({absWorkingDir:source,entryPoints:['src/app.js'],bundle:true,minify:true,legalComments:'inline',format:'iife',nodePaths:[path.join(here,'node_modules')],target:'es2022',write:false,plugins:[{name:'assets',setup(b){

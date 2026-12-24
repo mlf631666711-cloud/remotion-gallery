@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const read=file=>fs.readFileSync(file,'utf8').trim();
 const data=(file,mime)=>'data:'+mime+';base64,'+fs.readFileSync('assets/'+file).toString('base64');
 const prompts=read('PROMPTS.md').split(/^## .+$/gm).slice(1).map(s=>s.trim());
-if(prompts.length!==3)throw Error('Expected three prompt sections.');
+if(prompts.length!==2)throw Error('Expected human and breakdown prompts in PROMPTS.md');
 const template=read('src/page.html').replace('/* STYLES */',()=>read('src/style.css'));
 const license=read('node_modules/three/LICENSE').replaceAll('--','—');
 const resources={reel:data('reel.webp','image/webp'),cover:data('cover.webp','image/webp')};
