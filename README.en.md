@@ -2,7 +2,7 @@
 
 [中文](README.md) · **English**
 
-**[Watch demos](https://mlf631666711-cloud.github.io/remotion-gallery/)　·　[Prompts and source](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source)**
+**[Watch demos](https://mlf631666711-cloud.github.io/remotion-gallery/)　·　[Prompts and source](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source)　·　[Motion templates](https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates)**
 
 All · 14　 / 　[GPT · 11](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT)　 / 　[DeepSeek · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=DeepSeek)　 / 　[Claude · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Claude)　 / 　[Gemini · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Gemini)
 
@@ -12,6 +12,17 @@ Choose a model, then switch between the demo grid and the source browser. Each c
 
 
 For projects 07–14, copy the creator’s prompt from the demo card or open the source view to switch between the creator’s prompt and the production breakdown. The sample film may differ from the requested duration.
+
+## Motion templates
+
+[Browse both templates](https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates), copy the short brief or detailed production notes, and get the editable project with an offline HTML player. Prompts are in Chinese.
+
+| Template | Live demo | Prompts | Source |
+| --- | --- | --- | --- |
+| Prompt cards · 52 s | [Browse eight films](https://mlf631666711-cloud.github.io/remotion-gallery/templates/prompt-cards/) | [Carousel brief](templates/prompt-cards/PROMPTS.md) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prompt-cards.zip) · [Files](templates/prompt-cards/) |
+| Six card transitions · 30 s | [Try a local cover and clip](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/) | [Set and scene briefs](templates/card-motion/PROMPTS.md) | [ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/card-motion.zip) · [Files](templates/card-motion/) |
+
+Jump to the [opening](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=1), [chapters](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=2), [lower third](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=3), [storyboard](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=4), [comparison slider](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=5) or [outro](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=6).
 
 ## Demos
 

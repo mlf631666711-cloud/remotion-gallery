@@ -2,13 +2,24 @@
 
 **中文** · [English](README.en.md)
 
-**[进入 Demo 画廊](https://mlf631666711-cloud.github.io/remotion-gallery/)　·　[制作提示词 + 源码](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source)**
+**[进入 Demo 画廊](https://mlf631666711-cloud.github.io/remotion-gallery/)　·　[制作提示词 + 源码](https://mlf631666711-cloud.github.io/remotion-gallery/?view=source)　·　[动效模板](https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates)**
 
 全部 · 14　 / 　[GPT · 11](https://mlf631666711-cloud.github.io/remotion-gallery/?model=GPT)　 / 　[DeepSeek · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=DeepSeek)　 / 　[Claude · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Claude)　 / 　[Gemini · 1](https://mlf631666711-cloud.github.io/remotion-gallery/?model=Gemini)
 
 [![Remotion Gallery](preview.png)](https://mlf631666711-cloud.github.io/remotion-gallery/)
 
 先选模型，再切换 Demo 与制作资料。每张卡片都可下载单部作品的网页源码。07–14 还提供交互式 3D 演示。卡片上可直接复制人工提示词，进入「制作提示词 + 源码」可切换到拆解提示词。前者用于测试模型，后者根据示例成片和工程整理。部分测试要求的时长与示例成片不同。
+
+## 动效模板
+
+[进入动效模板](https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates) 可体验两套 HTML 模板，复制创作需求或制作拆解，下载可离线打开的单文件和可编辑工程。
+
+| 模板 | 在线体验 | 提示词 | 下载与源码 |
+| --- | --- | --- | --- |
+| 卡片展播 · 52 秒 | [翻卡、抽页、看八支短片](https://mlf631666711-cloud.github.io/remotion-gallery/templates/prompt-cards/) | [展播提示词](templates/prompt-cards/PROMPTS.md) | [下载 ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prompt-cards.zip) · [源码](templates/prompt-cards/) |
+| 六种卡片动效 · 30 秒 | [替换封面和视频试播](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/) | [整套与分段提示词](templates/card-motion/PROMPTS.md) | [下载 ZIP](https://mlf631666711-cloud.github.io/remotion-gallery/downloads/card-motion.zip) · [源码](templates/card-motion/) |
+
+按使用位置直接体验 [开箱片头](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=1) · [章节导航](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=2) · [画中角标](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=3) · [分镜展开](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=4) · [同帧滑尺](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=5) · [资料装袋](https://mlf631666711-cloud.github.io/remotion-gallery/templates/card-motion/?scene=6)。
 
 ## 作品
 
@@ -35,7 +46,7 @@
 
 - **01–06** 附独立播放 HTML 与可逐帧定位的 .render.html。仅提供源码，保留原来的观看网址和编号。
 - **07–14** 附成片、Three.js 交互演示、可编辑网页源码、模型、声音与提示词。在解压目录依次运行 npm ci 和 npm run build 可重新生成单文件 Demo。3D 实验室需要 WebGL 2，可导出当前姿态的静态 GLB。
-- **原片工程** 位于各新作品的 original 目录。Blender、着色器及程序化制作文件的使用方法见作品 README。体积较大的原始工程素材在仓库中单独提供。ECHO 附最初创作指令，其余七部的提示词根据成片和工程整理。
+- **原片工程** 位于各新作品的 original 目录。Blender、着色器及程序化制作文件的使用方法见作品 README。体积较大的原始工程素材在仓库中单独提供。每部作品均附人工提示词与一份制作拆解。
 
 ## 维护画廊
 

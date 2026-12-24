@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<title>提示词展播 · Remotion Gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--accent:#efdfc3;background:#121212;color:#faf9f6;font:14px/1.45 "Segoe UI","Microsoft YaHei",Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;display:block}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none;font:inherit;font-weight:600;padding:0;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:hover,a:hover{color:var(--accent)}
+#app{height:100vh;height:100dvh;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top);}
+#stage{position:absolute;inset:0;margin:auto;display:block;user-select:none;touch-action:none;cursor:grab;outline:none;max-width:100vw;max-height:100dvh}
+#stage:active{cursor:grabbing}
+header,footer,#nav,.brand,.tools,#ticks,.row,.foot{display:flex;align-items:center}
+header,footer{position:absolute;left:4%;right:4%;z-index:1;justify-content:space-between}
+header{top:max(env(safe-area-inset-top),3.2vh)}
+.brand{font:700 clamp(20px,1.92vw,32px)/1 Arial,sans-serif;letter-spacing:-.055em;gap:10px}
+.brand svg{color:#e7d5b8;width:1.32em;height:1.19em;fill:currentColor;stroke:none}
+.brand small{border-left:1px solid #ffffff40;font:600 15px/1.3 "Microsoft YaHei",sans-serif;letter-spacing:.12em;margin-left:11px;padding-left:22px;color:#d8d5d0}
+.tools{gap:13px}.icon{width:42px;min-height:42px;background:#ffffff0f;border:1px solid #ffffff17;border-radius:50%}
+#auto{padding:0 15px;font-size:14px;font-weight:600}
+#auto svg{color:var(--accent)}
+#nav{gap:8px}#ticks{gap:2px}#ticks button{width:clamp(24px,2.1vw,38px)}
+#ticks button:after{content:"";width:74%;height:5px;background:#555451;border-radius:9px;transition:background .18s}
+#ticks button[aria-current]:after{background:var(--accent)}#ticks button:hover:after{background:white}
+#counter{font:15px Consolas,monospace;letter-spacing:.03em;min-width:70px;text-align:center}
+footer{bottom:max(calc(env(safe-area-inset-bottom) + 10px),3.1vh);gap:22px}
+.row{gap:9px}
+.pill{backdrop-filter:blur(12px);background:#282825d9;padding:0 20px;border:1px solid #ffffff22;min-height:45px;border-radius:99px;font-size:14px}
+.primary{color:#161513;background:var(--accent);border-color:transparent}
+.primary:hover{color:#0c0b09;background:#fff5e5}
+#fetch{padding:0 6px 0 12px;color:#ebe6de}#fetch:hover{color:white}
+.hint{position:fixed;inset:auto 0 13% 0;width:fit-content;margin:auto;background:#171613eb;color:white;font-size:12px;padding:9px 18px;border:1px solid #ffffff20;border-radius:26px;backdrop-filter:blur(9px);transition:opacity .35s;pointer-events:none}
+#load{position:absolute;display:grid;place-items:center;inset:0;background:linear-gradient(128deg,#443f39,#101012 65%,#22272e);color:var(--accent);font-size:17px;z-index:3}
+[hidden]{display:none!important}
+dialog{background:linear-gradient(145deg,#302e2a,#1e1e1d 65%,#202226);color:#f8f7f3;width:min(716px,92vw);max-height:91vh;max-height:91dvh;border-radius:21px;padding:0;border:1px solid #ffffff24;box-shadow:0 26px 105px #0605057d;color-scheme:dark}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0a0908ad;backdrop-filter:blur(15px)}
+dialog .top{display:flex;justify-content:space-between;align-items:center;padding:29px 34px 23px;gap:14px}
+dialog .icon{flex:none}
+dialog h2{font:600 clamp(20px,2.1vw,27px)/1.3 "Segoe UI","Microsoft YaHei",sans-serif;margin:0;letter-spacing:-.02em}
+#genre{font-size:14px;letter-spacing:.06em;margin:0 0 7px;color:var(--accent)}
+.versions{display:flex;gap:25px;padding:0 34px;flex-shrink:0}
+.versions button{min-height:38px;border-bottom:2px solid transparent;font-size:14px;color:#bcb9b4;line-height:1.4;padding:0 1px 8px}
+.versions button:hover{color:#fff}.versions button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:720px),(max-height:490px){.versions{padding:0 17px;gap:21px}.versions button{min-height:32px;font-size:13px;padding-bottom:6px}}
+#text{margin:0;padding:23px 34px 26px;min-height:120px;overflow:auto;white-space:pre-wrap;font:17px/1.85 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere;color:#eceae6;border-block:1px solid #ffffff1c;scrollbar-color:#78756e transparent}
+#text strong{font-weight:600;color:#f2dec0}#text::selection,#text strong::selection{background:#e9d8b8;color:#151410}
+.foot{padding:18px 34px 20px;justify-content:space-between;gap:20px}
+.foot a{margin-right:auto;color:#c4c1ba}.foot a:hover{color:white}
+#note{position:fixed;z-index:30;top:12%;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;background:var(--accent);color:#101316;border-radius:50px;font-weight:600;padding:12px 20px;box-shadow:0 5px 24px #0004}
+@media(max-width:1100px){.pill{padding:0 14px;font-size:13px}.tools{gap:8px}.icon{width:36px;min-height:36px}#counter{display:none}.brand small{display:none}#nav{gap:1px}#ticks button{width:22px}}
+@media(min-aspect-ratio:2/1) and (max-height:730px){header{top:2.5vh}footer{bottom:2.5vh}}
+@media(max-width:910px) and (min-aspect-ratio:1/1){header,footer{left:2.5%;right:2.5%}#ticks button{width:15px}.pill{font-size:12px;padding:0 11px;min-height:35px}.row{gap:6px}#fetch{font-size:12px}#fetch svg{display:none}.icon{width:33px;min-height:33px}.brand{font-size:18px}.brand svg{width:22px}#auto{min-height:30px;font-size:12px}header{top:2vh}footer{bottom:1.5vh}}
+@media(max-height:490px){.pill svg,#fetch,#ticks{display:none}#counter{display:block;font-size:12px}#auto{font-size:12px;min-height:30px}.pill{min-height:29px}.tools{gap:5px}dialog .top{padding:10px 18px}#text{min-height:50px;padding:12px 18px}.foot{padding:6px 18px}}
+@media(max-aspect-ratio:1/1){header,footer{left:4%;right:4%}.brand{font-size:clamp(16px,4.4vw,26px);gap:6px}.tools{gap:6px}#auto{font-size:12px;gap:4px;padding:0 5px}#auto svg{width:15px;height:15px}.tools .icon{width:31px;min-height:31px}.tools .icon svg{width:15px;height:15px}header{top:max(calc(env(safe-area-inset-top) + 4px),1.5dvh)}footer{flex-direction:column;justify-content:center;gap:8px;bottom:max(calc(env(safe-area-inset-bottom) + 9px),2dvh)}#ticks button{width:clamp(22px,7vw,36px)}#nav{gap:7px}.row{justify-content:center;width:100%;gap:6px}.pill{font-size:13px;min-height:40px;padding:0 13px;gap:6px}.pill svg{width:16px}.row #fetch{display:none}dialog .top{padding:17px}dialog h2{font-size:18px}#genre{font-size:13px}#text{padding:17px;font-size:15px;line-height:1.74}.foot{padding:11px 17px;gap:10px;font-size:12px}.foot .pill{padding:0 13px;font-size:12px}#note{font-size:12px}}
+@media(max-width:420px){.row .pill svg{display:none}.row .pill{padding:0 14px}.tools{gap:5px}.foot svg{display:none}}
+@media(max-width:355px){.row .pill{padding:0 9px;font-size:12px}.brand{font-size:15px}.brand svg{width:18px}.foot{font-size:11px;gap:6px;padding:10px}.tools .icon{width:29px;min-height:29px}.tools{gap:3px}#fs{display:none}}
+header,footer{opacity:var(--chrome,1)}
+#after{display:flex;align-items:center;gap:10px;position:absolute;bottom:max(7%,calc(env(safe-area-inset-bottom) + 20px));animation:arrive .38s ease both}
+#after button{min-height:40px;font-size:13px}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tpl-info{color:var(--accent);font-size:14px}
+@media(max-width:700px){.brand{font-size:0}.brand svg{width:31px;height:28px}.tpl-info{font-size:12px}}
+</style></head>
+<body>
+<div id="app">
+ <canvas id="stage" tabindex="0" aria-label="拖动换卡，点中间卡片抽出或收回提示词，点纸面阅读全文"></canvas>
+ <header>
+  <a class="brand" aria-label="返回动效模板" href="https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates" title="返回动效模板"><svg viewBox="0 0 44 38"><path d="M0 2h23l9 7H0zm0 13h40l4 4-4 4H0zm0 14h32l-9 7H0z"/></svg>Remotion Gallery<small>动效模板 ↗</small></a>
+  <div class="tools">
+   <button id="templateInfo" type="button" class="tpl-info" aria-haspopup="dialog">展播提示词</button>
+   <button type="button" id="auto"><i></i><span>自动展播</span></button>
+   <button type="button" class="icon" id="sound" aria-label="开启配乐"></button>
+   <button type="button" class="icon" id="fs" aria-label="全屏"></button>
+  </div>
+ </header>
+ <footer>
+   <div id="nav">
+    <button class="icon" aria-label="上一张" id="prev"></button><div id="ticks"></div>
+    <button class="icon" aria-label="下一张" id="next"></button><div id="counter">01 / 08</div>
+   </div>
+   <div class="row">
+    <button id="pull" class="pill primary"></button>
+    <button id="read" class="pill"></button>
+    <button id="copy" class="pill"></button>
+    <a id="fetch" href="https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prompt-cards.zip" download>模板源码 ↓</a>
+   </div>
+ </footer>
+ <div id="after" hidden>
+   <button type="button" class="pill primary" id="again">重新展播</button>
+   <button type="button" class="pill" id="browse">浏览卡片</button>
+ </div>
+ <div id="load">正在展开卡片…</div>
+ <div id="note" role="status" hidden></div>
+ <dialog id="reader" aria-labelledby="reader-title">
+  <div class="top"><div><p id="genre"></p><h2 id="reader-title"></h2></div><button id="dismiss" class="icon" aria-label="关闭"></button></div>
+  <div class="versions" role="group" aria-label="提示词版本">
+   <button type="button" id="brief" aria-pressed="true" aria-controls="text">人工提示词</button>
+   <button type="button" id="reference" aria-pressed="false" aria-controls="text">拆解提示词</button>
+  </div>
+  <pre id="text" tabindex="0" aria-live="polite"></pre>
+  <div class="foot"><a id="zip" target="_blank" rel="noopener">作品源码 ↗</a><button id="md">保存文本 ↓</button><button id="part" class="pill primary">复制提示词</button></div>
+ </dialog>
+</div>
+<script>/* RESOURCES */
+</script>
+<script>/* CODE */</script>
+</body></html>

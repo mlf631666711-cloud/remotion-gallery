@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<title>提示词展播 · Remotion Gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--accent:#efdfc3;background:#121212;color:#faf9f6;font:14px/1.45 "Segoe UI","Microsoft YaHei",Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;display:block}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none;font:inherit;font-weight:600;padding:0;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:hover,a:hover{color:var(--accent)}
+#app{height:100vh;height:100dvh;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top);}
+#stage{position:absolute;inset:0;margin:auto;display:block;user-select:none;touch-action:none;cursor:grab;outline:none;max-width:100vw;max-height:100dvh}
+#stage:active{cursor:grabbing}
+header,footer,#nav,.brand,.tools,#ticks,.row,.foot{display:flex;align-items:center}
+header,footer{position:absolute;left:4%;right:4%;z-index:1;justify-content:space-between}
+header{top:max(env(safe-area-inset-top),3.2vh)}
+.brand{font:700 clamp(20px,1.92vw,32px)/1 Arial,sans-serif;letter-spacing:-.055em;gap:10px}
+.brand svg{color:#e7d5b8;width:1.32em;height:1.19em;fill:currentColor;stroke:none}
+.brand small{border-left:1px solid #ffffff40;font:600 15px/1.3 "Microsoft YaHei",sans-serif;letter-spacing:.12em;margin-left:11px;padding-left:22px;color:#d8d5d0}
+.tools{gap:13px}.icon{width:42px;min-height:42px;background:#ffffff0f;border:1px solid #ffffff17;border-radius:50%}
+#auto{padding:0 15px;font-size:14px;font-weight:600}
+#auto svg{color:var(--accent)}
+#nav{gap:8px}#ticks{gap:2px}#ticks button{width:clamp(24px,2.1vw,38px)}
+#ticks button:after{content:"";width:74%;height:5px;background:#555451;border-radius:9px;transition:background .18s}
+#ticks button[aria-current]:after{background:var(--accent)}#ticks button:hover:after{background:white}
+#counter{font:15px Consolas,monospace;letter-spacing:.03em;min-width:70px;text-align:center}
+footer{bottom:max(calc(env(safe-area-inset-bottom) + 10px),3.1vh);gap:22px}
+.row{gap:9px}
+.pill{backdrop-filter:blur(12px);background:#282825d9;padding:0 20px;border:1px solid #ffffff22;min-height:45px;border-radius:99px;font-size:14px}
+.primary{color:#161513;background:var(--accent);border-color:transparent}
+.primary:hover{color:#0c0b09;background:#fff5e5}
+#fetch{padding:0 6px 0 12px;color:#ebe6de}#fetch:hover{color:white}
+.hint{position:fixed;inset:auto 0 13% 0;width:fit-content;margin:auto;background:#171613eb;color:white;font-size:12px;padding:9px 18px;border:1px solid #ffffff20;border-radius:26px;backdrop-filter:blur(9px);transition:opacity .35s;pointer-events:none}
+#load{position:absolute;display:grid;place-items:center;inset:0;background:linear-gradient(128deg,#443f39,#101012 65%,#22272e);color:var(--accent);font-size:17px;z-index:3}
+[hidden]{display:none!important}
+dialog{background:linear-gradient(145deg,#302e2a,#1e1e1d 65%,#202226);color:#f8f7f3;width:min(716px,92vw);max-height:91vh;max-height:91dvh;border-radius:21px;padding:0;border:1px solid #ffffff24;box-shadow:0 26px 105px #0605057d;color-scheme:dark}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0a0908ad;backdrop-filter:blur(15px)}
+dialog .top{display:flex;justify-content:space-between;align-items:center;padding:29px 34px 23px;gap:14px}
+dialog .icon{flex:none}
+dialog h2{font:600 clamp(20px,2.1vw,27px)/1.3 "Segoe UI","Microsoft YaHei",sans-serif;margin:0;letter-spacing:-.02em}
+#genre{font-size:14px;letter-spacing:.06em;margin:0 0 7px;color:var(--accent)}
+.versions{display:flex;gap:25px;padding:0 34px;flex-shrink:0}
+.versions button{min-height:38px;border-bottom:2px solid transparent;font-size:14px;color:#bcb9b4;line-height:1.4;padding:0 1px 8px}
+.versions button:hover{color:#fff}.versions button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:720px),(max-height:490px){.versions{padding:0 17px;gap:21px}.versions button{min-height:32px;font-size:13px;padding-bottom:6px}}
+#text{margin:0;padding:23px 34px 26px;min-height:120px;overflow:auto;white-space:pre-wrap;font:17px/1.85 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere;color:#eceae6;border-block:1px solid #ffffff1c;scrollbar-color:#78756e transparent}
+#text strong{font-weight:600;color:#f2dec0}#text::selection,#text strong::selection{background:#e9d8b8;color:#151410}
+.foot{padding:18px 34px 20px;justify-content:space-between;gap:20px}
+.foot a{margin-right:auto;color:#c4c1ba}.foot a:hover{color:white}
+#note{position:fixed;z-index:30;top:12%;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;background:var(--accent);color:#101316;border-radius:50px;font-weight:600;padding:12px 20px;box-shadow:0 5px 24px #0004}
+@media(max-width:1100px){.pill{padding:0 14px;font-size:13px}.tools{gap:8px}.icon{width:36px;min-height:36px}#counter{display:none}.brand small{display:none}#nav{gap:1px}#ticks button{width:22px}}
+@media(min-aspect-ratio:2/1) and (max-height:730px){header{top:2.5vh}footer{bottom:2.5vh}}
+@media(max-width:910px) and (min-aspect-ratio:1/1){header,footer{left:2.5%;right:2.5%}#ticks button{width:15px}.pill{font-size:12px;padding:0 11px;min-height:35px}.row{gap:6px}#fetch{font-size:12px}#fetch svg{display:none}.icon{width:33px;min-height:33px}.brand{font-size:18px}.brand svg{width:22px}#auto{min-height:30px;font-size:12px}header{top:2vh}footer{bottom:1.5vh}}
+@media(max-height:490px){.pill svg,#fetch,#ticks{display:none}#counter{display:block;font-size:12px}#auto{font-size:12px;min-height:30px}.pill{min-height:29px}.tools{gap:5px}dialog .top{padding:10px 18px}#text{min-height:50px;padding:12px 18px}.foot{padding:6px 18px}}
+@media(max-aspect-ratio:1/1){header,footer{left:4%;right:4%}.brand{font-size:clamp(16px,4.4vw,26px);gap:6px}.tools{gap:6px}#auto{font-size:12px;gap:4px;padding:0 5px}#auto svg{width:15px;height:15px}.tools .icon{width:31px;min-height:31px}.tools .icon svg{width:15px;height:15px}header{top:max(calc(env(safe-area-inset-top) + 4px),1.5dvh)}footer{flex-direction:column;justify-content:center;gap:8px;bottom:max(calc(env(safe-area-inset-bottom) + 9px),2dvh)}#ticks button{width:clamp(22px,7vw,36px)}#nav{gap:7px}.row{justify-content:center;width:100%;gap:6px}.pill{font-size:13px;min-height:40px;padding:0 13px;gap:6px}.pill svg{width:16px}.row #fetch{display:none}dialog .top{padding:17px}dialog h2{font-size:18px}#genre{font-size:13px}#text{padding:17px;font-size:15px;line-height:1.74}.foot{padding:11px 17px;gap:10px;font-size:12px}.foot .pill{padding:0 13px;font-size:12px}#note{font-size:12px}}
+@media(max-width:420px){.row .pill svg{display:none}.row .pill{padding:0 14px}.tools{gap:5px}.foot svg{display:none}}
+@media(max-width:355px){.row .pill{padding:0 9px;font-size:12px}.brand{font-size:15px}.brand svg{width:18px}.foot{font-size:11px;gap:6px;padding:10px}.tools .icon{width:29px;min-height:29px}.tools{gap:3px}#fs{display:none}}
+header,footer{opacity:var(--chrome,1)}
+#after{display:flex;align-items:center;gap:10px;position:absolute;bottom:max(7%,calc(env(safe-area-inset-bottom) + 20px));animation:arrive .38s ease both}
+#after button{min-height:40px;font-size:13px}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tpl-info{color:var(--accent);font-size:14px}
+@media(max-width:700px){.brand{font-size:0}.brand svg{width:31px;height:28px}.tpl-info{font-size:12px}}
+</style></head>
+<body>
+<div id="app">
+ <canvas id="stage" tabindex="0" aria-label="拖动换卡，点中间卡片抽出或收回提示词，点纸面阅读全文"></canvas>
+ <header>
+  <a class="brand" aria-label="返回动效模板" href="https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates" title="返回动效模板"><svg viewBox="0 0 44 38"><path d="M0 2h23l9 7H0zm0 13h40l4 4-4 4H0zm0 14h32l-9 7H0z"/></svg>Remotion Gallery<small>动效模板 ↗</small></a>
+  <div class="tools">
+   <button id="templateInfo" type="button" class="tpl-info" aria-haspopup="dialog">展播提示词</button>
+   <button type="button" id="auto"><i></i><span>自动展播</span></button>
+   <button type="button" class="icon" id="sound" aria-label="开启配乐"></button>
+   <button type="button" class="icon" id="fs" aria-label="全屏"></button>
+  </div>
+ </header>
+ <footer>
+   <div id="nav">
+    <button class="icon" aria-label="上一张" id="prev"></button><div id="ticks"></div>
+    <button class="icon" aria-label="下一张" id="next"></button><div id="counter">01 / 08</div>
+   </div>
+   <div class="row">
+    <button id="pull" class="pill primary"></button>
+    <button id="read" class="pill"></button>
+    <button id="copy" class="pill"></button>
+    <a id="fetch" href="https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prompt-cards.zip" download>模板源码 ↓</a>
+   </div>
+ </footer>
+ <div id="after" hidden>
+   <button type="button" class="pill primary" id="again">重新展播</button>
+   <button type="button" class="pill" id="browse">浏览卡片</button>
+ </div>
+ <div id="load">正在展开卡片…</div>
+ <div id="note" role="status" hidden></div>
+ <dialog id="reader" aria-labelledby="reader-title">
+  <div class="top"><div><p id="genre"></p><h2 id="reader-title"></h2></div><button id="dismiss" class="icon" aria-label="关闭"></button></div>
+  <div class="versions" role="group" aria-label="提示词版本">
+   <button type="button" id="brief" aria-pressed="true" aria-controls="text">人工提示词</button>
+   <button type="button" id="reference" aria-pressed="false" aria-controls="text">拆解提示词</button>
+  </div>
+  <pre id="text" tabindex="0" aria-live="polite"></pre>
+  <div class="foot"><a id="zip" target="_blank" rel="noopener">作品源码 ↗</a><button id="md">保存文本 ↓</button><button id="part" class="pill primary">复制提示词</button></div>
+ </dialog>
+</div>
+<script>const items=[{"slug":"prism-01","title":"PRISM-01 · 信号之内","style":"工业美学风","prompt":"为一款名为「PRISM-01」的透明机械结构蓝牙耳机/便携解码器制作一段 时长你自定义的 产品展示短片。\n视觉风格：赛博透明机能风（Nothing 工业美学 + 精密机械透视），深炭灰暗场背景，高对比度冷白光与点缀性警示红光。\n节奏：干脆利落、快慢具有呼吸感，同步采取无缝设计转场","reference":"成片复现\n\n为 PRISM-01 便携蓝牙解码器制作一支以精密结构为核心的概念广告。追随一条红色信号，从旋钮刻线进入插孔，穿过铜线圈，拆开透明壳体，再沿同一机械轴线锁回整机。\n\n交付 16 秒横屏影片，16∶9，3840 × 2160，每秒 60 帧，共 960 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n深灰背景、拉丝金属、烟色透明壳和铜线圈。高光明确勾出厚度与倒角，控制玻璃反射，保持电路和部件关系可见。穿孔时连续改变遮罩与焦点，回装时各层按不同延时到位。\n\n00.00–02.20 秒｜刻度\n极近景横掠细密滚花，光带沿金属旋钮边缘移动。让红色指示线在跨过刻度时亮一下。\n\n02.20–04.20 秒｜整机\n镜头沿法线拉远，展示烟灰透明外壳和深色内框。扫光沿倒角走到顶部双插孔。\n\n04.20–05.70 秒｜穿孔\n将金属孔缘对准光轴，以孔内暗部填满画幅。中央出现红色信号点，孔缘向外扩展。\n\n05.70–07.00 秒｜线圈\n穿入铜线圈的螺旋纹理，红色信号成为内层传感器。镜头在同一轴线上退出，带出内部板件。\n\n07.00–08.60 秒｜分层\n依序分开背盖、电池、中框、主板、前盖、灯环与旋钮。让各层投影错开，保留螺丝与孔位的对齐关系。\n\n08.60–10.10 秒｜锁定\n先收后盖和电池，再扣前壳。旋钮就位，四枚螺钉旋入，最后一次机械锁定配低频重音。\n\n10.10–13.40 秒｜点阵\n38 列点阵按混音频段能量跳动，镜头沿点阵扫向旋钮。冷白亮点与单一红色指示形成节奏。\n\n13.40–16.00 秒｜品牌\n产品向右移动，左侧展开 PRISM-01 字标、红色短横和品类名。让亮边停住，保留最后的自然衰减。\n\n声音\n用旋钮咔哒声做高频节拍，插孔穿越用短促的滤波扫频。拆装时每层移动配轻微摩擦和金属止动声，低频只落在总装完成的瞬间。点阵从混音读取，不随机闪烁。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《PRISM 01 · 信号之内》。核心对象为便携蓝牙解码器，以机械解构组织全片。\n\n深灰背景、拉丝金属、烟色透明壳和铜线圈。高光明确勾出厚度与倒角，控制玻璃反射，保持电路和部件关系可见。穿孔时连续改变遮罩与焦点，回装时各层按不同延时到位。\n\n用旋钮咔哒声做高频节拍，插孔穿越用短促的滤波扫频。拆装时每层移动配轻微摩擦和金属止动声，低频只落在总装完成的瞬间。点阵从混音读取，不随机闪烁。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 PRISM 01。按原片的 16 秒时间轴提供 8 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n使用原渲染缓存 scene.npz 的顶点、索引和分组，保留前后壳、线圈、电路板与旋钮，按组控制轴向间距。允许暂停、手动分层与旋转。用简化透明材质和代表性点阵替代离线折射与整段频谱。\n\n3D 实验室提供分层装配与旋钮的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/3.mp4","cover":"src/site/cover03.webp","pullV":"src/site/pullV03.webp","pull":"src/site/pull03.webp"},{"slug":"moka-mini","title":"MOKA-MINI · 晨光小调","style":"黏土定格动画风","prompt":"为一款名为「MOKA-MINI」的复古迷你桌面咖啡机制作一段不限时长的 产品展示短片。\n视觉风格：精致手工粘土定格动画风（Aardman / 韦斯·安德森微缩布景），暖奶油黄、薄荷绿与陶土棕配色，画面带有可见的柔和粘土肌理、微缩移轴浅景深和模拟 12fps~15fps 的手工作坊定格动画节奏。\n\n氛围：轻松、治愈、充满手工温度，配俏皮的木琴与咖啡机真实环境音效。","reference":"成片复现\n\n为一台薄荷绿复古咖啡机拍摄《晨光小调》。场景是一张早晨的木桌，主角还有三颗烘焙豆和一只有橘色小花的厚瓷杯。通过实物般的变形与停顿，表现杯子闻到香味后主动接咖啡的过程。\n\n交付 24 秒横屏影片，16∶9，1920 × 1080，每秒 24 帧，共 576 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n手工黏土定格风格，保留指纹、轻微不圆的杯沿、陶土接缝与木纹。用薄荷绿、奶油黄、赤陶橙和可可棕。光从侧窗进入，阴影柔和，近景有浅景深。每秒 12 个姿态，每个姿态输出两帧。\n\n00.00–02.00 秒｜豆子\n贴近木桌，三颗咖啡豆依次轻压、跳起、弹回，焦点只跟第一排豆子走。\n\n02.00–04.00 秒｜亮相\n切正面，薄荷绿色咖啡机完整亮相。让奶油白立体字标、压力表与陶红旋钮形成稳定的横向构图。\n\n04.00–06.00 秒｜入仓\n俯拍豆仓，豆子依次越过碗沿。木盖先停半拍，再落下回弹一次。\n\n06.00–08.50 秒｜花杯\n把焦点移到花杯。它向下预压，从红碟上跃起，以轻微倾斜落在接水盘上，杯口对准出口。\n\n08.50–11.00 秒｜开机\n靠近控制板，黑色拨杆弹起，黄灯亮，陶土旋钮和压力表针依次转动。\n\n11.00–12.50 秒｜初滴\n极近景观察出口。第一滴浓缩咖啡先鼓起、颈缩，再从喷口脱开，完整保留落点。\n\n12.50–15.50 秒｜萃取\n咖啡流拉成细线，液位逐步上升。浅色油脂围住深色中心，涟漪随每一次冲击向外扩散。\n\n15.50–17.00 秒｜回杯\n停止萃取，杯子沉一点，再以较小的弹跳回到原碟上。把手和花纹始终朝同一侧。\n\n17.00–19.50 秒｜拉花\n垂直俯视杯口，奶泡从中心向两侧铺开成一颗心，周边补两笔弧形拉花。\n\n19.50–24.00 秒｜晨光\n镜头拉远带出花瓶、点心和晨光，陶土招牌从上摆入。杯口的细蒸汽继续运动到片尾。\n\n声音\n120 BPM，以木琴和马林巴演奏短句，拨弦低音和尤克里里在弱拍回应。将三颗豆的落点做成一组问答。泵声启动后降低旋律密度，让第一滴、持续萃取和杯碟落定都能辨出。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《MOKA MINI · 晨光小调》。核心对象为黏土咖啡机，以黏土定格组织全片。\n\n手工黏土定格风格，保留指纹、轻微不圆的杯沿、陶土接缝与木纹。用薄荷绿、奶油黄、赤陶橙和可可棕。光从侧窗进入，阴影柔和，近景有浅景深。每秒 12 个姿态，每个姿态输出两帧。\n\n120 BPM，以木琴和马林巴演奏短句，拨弦低音和尤克里里在弱拍回应。将三颗豆的落点做成一组问答。泵声启动后降低旋律密度，让第一滴、持续萃取和杯碟落定都能辨出。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 MOKA MINI。按原片的 24 秒时间轴提供 10 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n从 Blender 的机身、仪表、豆仓、萃取组与花杯集合提取模型。单独抬起木盖，沿抛物线让花杯离开碟子移向接水盘，再回到桌面。简化黏土微纹、液体与厨房布景。\n\n3D 实验室提供咖啡机、开盖与杯子运动的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/2.mp4","cover":"src/site/cover02.webp","pullV":"src/site/pullV02.webp","pull":"src/site/pull02.webp"},{"slug":"zap-01","title":"ZAP! 01 · 开罐开跳","style":"复古拼贴风","prompt":"为一款名为「ZAP! 01」的零糖柑橘味气泡能量饮制作一段 时长30秒的产品展示短片。\n视觉风格：90年代复古潮流拼贴 + Risograph 孔版印刷风（Mixed-Media Collage），高饱和荧光黄、电光紫与鲜橙撞色，融合纸张撕裂质感、复古半调网点、胶带贴纸与 3D 写实易拉罐的跨次元混搭。\n\n节奏：极快、高能、Funk/Hip-Hop 鼓点强卡点。","reference":"成片复现\n\n用一张黑胶唱片串起 ZAP! 01 零糖柑橘味气泡能量饮的完整广告。让圆心依次变成罐顶、剖开的橙片、音箱的喇叭，最后回到封套。观众要在快速节奏里看清黄色罐肩、紫色下半罐、戴墨镜的橘子和正面字标。\n\n交付 30 秒横屏影片，16∶9，1920 × 1080，每秒 60 帧，共 1800 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n高饱和柠檬黄、橙色和紫罗兰搭配黑白棋盘格。真实感铝罐与粗网点印刷拼贴分层。产品保持平顺运动，纸片与胶带使用每秒 12 次的阶梯位移，边沿保留纸纤维和错色套印。\n\n00.00–02.00 秒｜落针\n唱片从印有棋盘格与闪电的纸封套滑出。唱针压到沟槽，贴着旋转的圆心推近，切进同心的银色易拉罐顶。\n\n02.00–07.00 秒｜转罐\n俯视罐顶转为平视，整罐立在唱片上转足一周。让条形高光掠过铝皮，水珠抓住光，正标朝镜头时短暂停顿。\n\n07.00–10.00 秒｜柑橘\n镜头推到柑橘图案，沿撕纸边缘露出果肉与一圈橙片，粗黑描边的 CITRUS 横穿画面。\n\n10.00–12.00 秒｜零糖\n把橙片的外轮廓变成数字 0，让零糖中文、英文和包装局部在三层纸片上错拍出现。\n\n12.00–14.00 秒｜开罐\n切到紫色拉环与铆钉，拉环绕支点抬起，罐口破开。白色气泡冲过镜头，遮住下一镜的切口。\n\n14.00–16.00 秒｜入冰\n镜头沿金色液柱追进透明冰杯。让冰块浮动，细小气泡沿杯壁升起，保留杯口折射。\n\n16.00–20.00 秒｜杯罐\n拉开为杯与罐同框的英雄镜头。剪贴嘴唇接住「开罐 开跳」，用两个重音把文字弹出。\n\n20.00–23.00 秒｜音箱\n切到双喇叭录音机，把橙片当纸盆，随低音收缩。黑胶、紫色闪电与果片绕喇叭转动。\n\n23.00–26.00 秒｜三罐\n三只罐按节拍错开站定，镜头顺着中间罐的字标推近，黑色笔画成为下一帧遮罩。\n\n26.00–30.00 秒｜落版\n唱片开始减速，唱臂抬起，封套重新进入。最后两秒半保持 ZAP! 01 标记、完整品名和整罐清晰可读。\n\n声音\n120 BPM、4/4 拍，15 小节。以唱针落下和黑胶底噪开场，切分贝斯顶起铜管短句。开罐时给拉环、泄气和液体腾出空间，冰块落下后让鼓组回到正拍。结尾做黑胶减速和末音衰减。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《ZAP! 01 · 开罐开跳》。核心对象为零糖柑橘气泡饮，以黑胶拼贴组织全片。\n\n高饱和柠檬黄、橙色和紫罗兰搭配黑白棋盘格。真实感铝罐与粗网点印刷拼贴分层。产品保持平顺运动，纸片与胶带使用每秒 12 次的阶梯位移，边沿保留纸纤维和错色套印。\n\n120 BPM、4/4 拍，15 小节。以唱针落下和黑胶底噪开场，切分贝斯顶起铜管短句。开罐时给拉环、泄气和液体腾出空间，冰块落下后让鼓组回到正拍。结尾做黑胶减速和末音衰减。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 ZAP! 01。按原片的 30 秒时间轴提供 10 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n直接从 30 秒版 Blender 工程提取罐体、包装 UV、拉环和冷凝水。以拉环支点驱动开罐，前后罐标均可绕看。唱片、冰饮液体和杂志剪贴保留在放映版。\n\n3D 实验室提供罐身朝前、拉环开合的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/1.mp4","cover":"src/site/cover01.webp","pullV":"src/site/pullV01.webp","pull":"src/site/pull01.webp"},{"slug":"echo","title":"ECHO · 回响","style":"无缝MG产品展示","prompt":"请制作一段 30 秒带完整同步配乐与音效的无缝转场 MG 动效展示短片（最终交付可直接播放的 MP4 成片）。\n\n约束与目标：\n1. 严格不使用工作空间中的任何 skill、预设模板或外部素材，全部由你从零自主创作。\n2. 不做任何美术风格与题材限制，全片的主题构思、色彩系统、图形与字体排版、分镜节奏完全由你自由发挥。\n3. 请拿出你认为完成度最高、最能体现顶级 MG 动效质感与视听同步的设计方案。","reference":"成片复现\n\n创作一支 30.000 秒的原创 MG 动效短片《ECHO｜回响》。横屏 16∶9，3840 × 2160，60 fps，共 1,800 帧，48 kHz 立体声。使用代码生成三维几何、材质、字形和音频，交付带声音的 MP4 与可编辑源码。全程不调用工作空间中的任何 skill。\n\n视觉概念\n\n一颗朱红色圆球扮演 ECHO 中的 O，它每次接触世界都会引起新的回应。让下一段的主角从上一段的图形内部生长出来。每次变形保留一个能被眼睛追踪的共同轮廓、中心或运动方向。片尾回到片头同一构图，让音乐的尾音也能跨越循环接缝。\n\n美术与镜头\n\n用偏暖的象牙白、墨黑、朱红、电光蓝和镜面银。字标采用粗重几何无衬线体，自绘 E、C、H，C 向右开口，O 用带柔和棚灯高光的红球替代。画面保持大胆留白，让负空间也形成图形。以二维平面设计开始，在镜头倾斜时揭示真实厚度、曲率和遮挡。黑白图案有精细红色包边。金属表面反射条形柔光箱与蓝色环境，卡片边缘有小倒角和层间接触阴影。保留克制的颗粒和运动模糊，避免全屏泛光。\n\n分镜和无缝转场\n\n00.00–03.75 秒｜起跳与涟漪\n象牙白底，ECHO 字标居中。红球预压、起跳、拖出逐级缩小的空心圆残影，黑色字母错开节拍弹出画面。第一秒左右球落在中心，激起黑白同心圆。镜头压低，平面圆环逐级隆起为有厚度的波面。红球二次弹跳后迅速靠近镜头，以红色铺满画幅。\n\n03.75–07.50 秒｜从球阵到一根线\n直接从同一片红色拉远，出现整齐排列的三维球阵。阵列按传播距离依次隆起、翻色，从红、黑、白过渡到蓝、白、银。镜头沿波峰转动。上下两侧的球退开，只留下中间 65 颗珠子在蓝色背景上做正弦运动。\n\n07.50–11.25 秒｜珠链与金属结\n珠链首尾相接，向纵深扭成三叶结。沿同一条空间曲线让管径增加、珠子半径减小，逐渐连接成一根镜面金属管。让高光跟随曲率流动，安排一次能清晰读出三个孔洞与交叠关系的旋转姿态。\n\n11.25–15.00 秒｜织带打开\n把金属管的圆截面逐渐压扁，让它成为朱红包边、黑白纵纹交替的扭转织带。镜头推近局部弯折。让结展开为正圆，蓝色背景收暗。保持圆环内外径和中心位置连续，圆角半径逐渐缩小，第二层圆角方框从空心处长出。\n\n15.00–18.75 秒｜方框隧道\n在同一个消失点上排列多层倒角方框，沿深度错开角度、尺寸和颜色。镜头穿过逐层旋转的框，黑白、朱红、银色和电光蓝沿纵深依次通过。控制角速度和周边对比，避免突变闪烁。\n\n18.75–22.50 秒｜折叠与转向\n镜头从深处拉出并绕到侧面。原有方框保留几何身份，重排为 36 张有实体厚度的镂空卡片。它们依次错转、伸展和收缩，先像手风琴，再沿弧线弯转，逐渐首尾相接。\n\n22.50–26.25 秒｜花轮收束\n黑色背景从中心变成朱红。让黑白卡片围成旋转的花轮，片与片之间有清晰的前后关系。花心打开，第一颗红球重新出现。卡片向中心收拢，红色背景也收成一枚圆盘，露出象牙白纸面。\n\n26.25–30.00 秒｜字标复位\n让红球跳回 O 的位置。多层重复的 E、C、H 从不同高度滚入，在重拍上弹性收束，空心轮廓先消失，实体字标留下。最后给标志留出短暂停顿，让第 1,799 帧自然接回第 0 帧。\n\n声音设计\n\n用 128 BPM、4/4 拍、16 小节、64 拍做主时钟。每拍 0.46875 秒，每两个小节完成一次主要变形。写一段升 F 小调的原创电子配乐，让四音动机在开场、隧道和结尾返回。合成柔和低音、短底鼓、细碎踩镲和玻璃质感的旋律。给起跳、落地、珠粒聚合、金属拉伸、翻页和字标归位分别设计声效。球阵变细线时抽掉部分鼓点，隧道段增强节奏，片尾保留短混响。混响尾巴回卷到开头，整体响度约 −13.5 LUFS，真峰值控制在 −1 dBTP 以下。\n\n制作与验收\n\n用连续的时间函数驱动构图，动画与声音共用同一拍号。屏幕被红球完全覆盖时再切换球阵，珠链和管面共用曲线，织带和隧道首环匹配内外径，隧道和花轮共用几何实例。对运动较快的镜头做多次时间采样。先输出关键帧检查，再渲染整片。检查字标方向、球体接触点、带子闭合处、卡片翻转时的跳位、音画同步和循环接缝。片中只出现 ECHO 字标，不加解说、模板水印、字幕或多余界面。\n\n网页制作\n\n把随附的《ECHO》渲染工程移植成可离线分享的单文件 HTML。使用 Three.js、WebGL 2 与 GLSL ES 3.00，复用 original 中的顶点曲面、灯光和背景着色器。以音频或原片播放位置为主时钟，将 30 秒映射成 64 拍。保留每个原始几何过渡以及同一组节拍，不依赖第三方 CDN。\n\n给网页两个模式。原片放映提供带声音的预渲染版本，3D 实验室从当前时间开始实时生成三维几何。允许拖动时间轴、按缩略图跳转、逐帧前进、拖动旋转、调整体量和形变、切换材质、显示线框，以及导出当前帧的 GLB。使用 GPU 变换反馈读取实际变形后的顶点，保存法线和近似材质。明确标出 GLB 是静态快照，字形和背景属于屏幕合成。再构建一份不含影片的轻量实时版，只嵌入音频、界面缩略图、脚本与着色器。\n\n页面使用中性纸白背景、黑色字标和朱红强调色，播放器保持 16∶9。支持桌面和手机，首屏等待用户点击播放声音。保留制作提示词查看、复制、下载功能。交付可双击打开的 HTML、可重复构建的源码和简明说明，验证本地离线播放、模型切换、导出文件及原片回放。","clip":"src/site/7.mp4","cover":"src/site/cover07.webp","pullV":"src/site/pullV07.webp","pull":"src/site/pull07.webp"},{"slug":"melo","title":"Melo · 口袋里的唱片机","style":"极简苹果风","prompt":"请自主构思一款【旗舰级消费电子/便携智能硬件】，制作一段 30 秒 的商业级产品发布短片（含同步配乐与音效）。\n风格锚点：Apple Keynote 级极简工业发布会美学，纯白摄影棚与深邃暗场的高级质感，重点展现精密金属/玻璃工艺、光影微距与大字穿插构图。\n全片的分镜、节奏、转场、镜头语言与极简文案由你完全自主导演，拒绝廉价科技光效和 AI 模板感，达到真实旗舰发布会水准。","reference":"成片复现\n\n拍摄 Melo 口袋音乐播放器的概念发布短片。让圆形屏幕成为一张微缩唱片，让橙色播放键、旋钮、音波和标志都围绕它产生联系。先用一句「让音乐转起来」介绍产品，最后以「口袋里的唱片机。」收束。\n\n交付 38 秒横屏影片，16∶9，3840 × 2160，每秒 60 帧，共 2280 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n暖白到深蓝黑的明暗分段。使用铝合金细微拉丝、层叠玻璃、旋转彩色沟槽与橙色按键。字体厚重而紧凑，以旋转圆盘实现字形和实体之间的匹配。片中性能信息属于概念文案。\n\n00.00–02.00 秒｜按键\n从银色面板和橙色播放键的微距开始。键帽下沉再复位，边缘高光随压力略微改变。\n\n02.00–04.00 秒｜字标\n转动的彩色圆盘压入「让音乐转起来」，字间距先收紧再停下。留出足够时间读完。\n\n04.00–08.00 秒｜亮相\n白色背景展开，铝合金机身从字母间转入画面。保持圆盘的圆心与品牌字形对齐，慢慢带出三枚实体键。\n\n08.00–10.50 秒｜铝壳\n切到深色空间，镜头压低贴近机身侧边，沿铝合金倒角横向滑动。上方出现「一体成型铝合金机身」。\n\n10.50–14.00 秒｜旋钮\n侧边滚花旋钮占据左侧，橙色内圈跳亮。右侧的音量刻度随旋钮逐级增长，以「轻轻一旋」接入声场。\n\n14.00–20.00 秒｜声场\n让玻璃圆屏展开成一束橙蓝渐变的细线，随真实音频频带起伏。深底上先后出现「听见每一层细节」和片中音质标注。\n\n20.00–24.00 秒｜续航\n产品回到左侧。右侧双位数字错时滚动至 30，落下小时与最长连续播放字样，给大数字留白。\n\n24.00–28.00 秒｜配色\n用月光银、落日橙和午夜黑三个连续配色镜头展示饰面。产品运动方向相同，背景随配色切换。\n\n28.00–32.00 秒｜三色\n三台播放器在近白背景横向排开，转到同一观看角度。每台唱片中心的图标保持清晰。\n\n32.00–34.00 秒｜记号\n推进圆形屏幕，蓝橙光泽占满画幅，中心的五道白色声纹变成独立符号。\n\n34.00–38.00 秒｜片尾\n从声纹拉远还原为产品。左侧保留 Melo 字标与中文标语，右侧整机稳定呈现，唱片继续缓慢转动。\n\n声音\n延用自包含网页的配乐和频带缓存。让播放键落点、旋钮与声纹展开各有独立听觉提示，声场按音乐起伏，结尾收窄声音空间。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《Melo · 口袋里的唱片机》。核心对象为便携音乐播放器，以音乐与字形组织全片。\n\n暖白到深蓝黑的明暗分段。使用铝合金细微拉丝、层叠玻璃、旋转彩色沟槽与橙色按键。字体厚重而紧凑，以旋转圆盘实现字形和实体之间的匹配。片中性能信息属于概念文案。\n\n延用自包含网页的配乐和频带缓存。让播放键落点、旋钮与声纹展开各有独立听觉提示，声场按音乐起伏，结尾收窄声音空间。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 Melo。按原片的 38 秒时间轴提供 11 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n保留自包含 Melo.html 作为原始可播放工程。网页实验室独立调用其中 buildPlayer 的几何构造逻辑，分离圆盘、键帽和机身，重绘彩色旋转沟槽，并提供唱片升起效果。\n\n3D 实验室提供唱片分离与转动的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/5.mp4","cover":"src/site/cover05.webp","pullV":"src/site/pullV05.webp","pull":"src/site/pull05.webp"},{"slug":"nightwave-fm","title":"夜航 FM · 把城市调成海","style":"像素风格","prompt":"请制作一段 30 秒、带完整同步配乐与音效的像素风格产品短片（最终交付可直接播放的 MP4 成片）。\n\n约束与目标：\n1. 严格不使用工作空间中的任何 skill、预设模板或外部素材，全部由你从零自主创作。\n2. 不限定具体题材、剧情与色彩流派（复古街机、赛博夜色、奇幻治愈或抽象像素动效均可），全片的创意构思、分镜节奏与美术方向由你完全自主导演。\n3. 严格保持纯粹的像素艺术质感与统一网格，拒绝混入廉价高清矢量字或发虚模糊的伪像素效果，输出你认为呈现效果最好的像素视听设计。","reference":"成片复现\n\n创作一部像素动画《夜航 FM · 把城市调成海》。雨夜的阳台上，一只黑猫调动 NW-1 袖珍收音机。电波把街灯变成海面金光，一头鲸从海中跃入银河。让橘色机器成为现实和幻想之间的固定参照物。\n\n交付 32 秒横屏影片，16∶9，3840 × 2160，每秒 30 帧，共 960 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n固定 480 × 270 原生像素画布，按整数倍放大。保留鲜明像素轮廓和有限色阶，雨夜用靛蓝与洋红，落日用橘粉和暖金，鲸背用青色轮廓光。镜头推近保持像素网格稳定。\n\n00.00–04.00 秒｜电车\n蓝紫色雨夜，电车从阳台后方经过，远处霓虹灯在湿地反光。黑猫听见铃声，耳朵先动，随后伸爪。\n\n04.00–08.00 秒｜调频\n橙色 NW-1 正面特写，开关下压，背光亮起，频率从杂音中逐渐靠近 88.8 MHz，刻度针停稳。\n\n08.00–11.00 秒｜电波\n从扬声器推出一道光弧。光弧扫过的地方从深夜变成暖色海岸，建筑轮廓沿原天际线退去。\n\n11.00–14.00 秒｜海岸\n夕阳与反光沿海面拉长，几只海鸟掠过。让近处波峰和远处光点使用不同的滚动速度。\n\n14.00–18.00 秒｜鲸跃\n鼓声留白，鲸先在水下显出暗影，随后破水跃出。按惯性拖出白色浪花，水珠在最高点后回落。\n\n18.00–22.00 秒｜银河\n镜头跟着鲸抬升，水花接成星点，蓝色尾鳍划过银河，远景星云与近景鲸身形成视差。\n\n22.00–26.00 秒｜阳台\n从流星的斜线切回阳台，光点落在收音机天线上。黑猫沿原方向抬头，城市恢复雨夜色彩。\n\n26.00–32.00 秒｜夜航\n收音机从水面升起，保留几道像素水滴与倒影。机身偏左，夜航 FM 字样和「把城市调成海」落在右侧。\n\n声音\n120 BPM。开场先有雨声、电车和远铃。把开机旋律埋入调频噪声，锁台后展开完整音乐。鲸跃前抽掉鼓声，用破水声和空间混响带入银河。末尾重现开机旋律。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《夜航 FM · 把城市调成海》。核心对象为NW-1 口袋收音机，以像素叙事组织全片。\n\n固定 480 × 270 原生像素画布，按整数倍放大。保留鲜明像素轮廓和有限色阶，雨夜用靛蓝与洋红，落日用橘粉和暖金，鲸背用青色轮廓光。镜头推近保持像素网格稳定。\n\n120 BPM。开场先有雨声、电车和远铃。把开机旋律埋入调频噪声，锁台后展开完整音乐。鲸跃前抽掉鼓声，用破水声和空间混响带入银河。末尾重现开机旋律。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 夜航 FM。按原片的 32 秒时间轴提供 8 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n原片以有符号距离函数绘制收音机。参照 radio.py 的机身、按钮、音箱和天线尺寸重建可导出网格，复用 texscreen 生成 88.8 调频画面。让旋钮和天线可动。猫、鲸、城市与海面保留在原片及 Python 源码内。\n\n3D 实验室提供天线转角与调频旋钮的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/6.mp4","cover":"src/site/cover06.webp","pullV":"src/site/pullV06.webp","pull":"src/site/pull06.webp"},{"slug":"shanlan","title":"山岚 · SHANLAN · 一缕成岚","style":"东方美学风格","prompt":"为一款名为「山岚 · SHANLAN」的智能陶瓷超声波香薰机制作一段不限时长的 产品展示短片。\n视觉风格：新中式宋代极简美学，宣纸米白与松烟墨灰为主调，克制留白，强光影明暗对比（窗棂斜射光影、树影婆娑）。\n\n节奏：舒缓、呼吸感强，配古琴泛音与极轻的流水/风声","reference":"成片复现\n\n拍摄《山岚》智能香薰机的东方静物短片。用清晨的光、釉面的反射和一缕真实体积感的水雾，把桌面与远山连起来。让六个镜头的风向、窗影角度与器身比例始终一致。\n\n交付 30 秒横屏影片，16∶9，3840 × 2160，每秒 30 帧，共 900 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n暖白瓷、烟灰山色、乌木与极细金边。用连续的贝塞尔母线旋转成器，肩腹饱满、口沿收紧。让主光从左上方进入，保持一侧柔暗。题字与印章单独分层，墨色克制。\n\n00.00–04.80 秒｜疏窗\n从失焦的疏窗与枝影开始。对焦缓慢落到瓷口，掠过微微翻出的口沿，保留画面一侧的纸白留空。\n\n04.80–09.60 秒｜瓷面\n从斜上方绕向近正面，让窗格投影穿过桌面并顺着瓷器的弧面弯折。拍全器身与木座。\n\n09.60–13.60 秒｜山纹\n低机位贴近器足，焦点从小山形标记滑向深色木底与香槟金细边。一圈暖光从暗到亮。\n\n13.60–18.80 秒｜出雾\n回到瓷口，薄雾受空气扰动升起、分叉和散开。前方清晰，背景的竹影缓慢移动。\n\n18.80–23.60 秒｜远山\n桌面反射过渡到水面，细同心纹向外推开，远处层叠山脊从雾里显现。竖排题字「一缕成岚」和小印落下。\n\n23.60–30.00 秒｜落款\n同样的器身轮廓回到窗前，产品偏右，左侧留下山岚、SHANLAN 和品类落款。末尾稳定停留，风与雾仍在动。\n\n声音\n以触弦瞬态、弦振动和木质共鸣合成琴音。近处流水与远处风声分轨处理。灯环点亮配一个泛音，出雾处声音变薄，水纹镜头稍微打开立体声宽度。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《山岚 · 一缕成岚》。核心对象为智能香薰机，以瓷器与山水组织全片。\n\n暖白瓷、烟灰山色、乌木与极细金边。用连续的贝塞尔母线旋转成器，肩腹饱满、口沿收紧。让主光从左上方进入，保持一侧柔暗。题字与印章单独分层，墨色克制。\n\n以触弦瞬态、弦振动和木质共鸣合成琴音。近处流水与远处风声分轨处理。灯环点亮配一个泛音，出雾处声音变薄，水纹镜头稍微打开立体声宽度。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 山岚。按原片的 30 秒时间轴提供 6 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n取 scene.py 的五条器形母线，分别生成瓷身、木座、灯环、细金边和喷口。提供瓶高调整，让标记跟随瓷身，灯环与雾随时间变化。网页版用粒子近似原片体积雾。\n\n3D 实验室提供瓷器曲面、瓶高与雾的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/4.mp4","cover":"src/site/cover04.webp","pullV":"src/site/pullV04.webp","pull":"src/site/pull04.webp"},{"slug":"tiko","title":"TIKO · 随手一拍，自成一曲","style":"MG产品展示","prompt":"制作一个30秒的产品展示MG动画，产品自定义，文案自定义，分镜自定义，不使用工作空间中的任何skill，同步加入你所认为的高级MG动画展示效果，不做任何风格限制，输出你认为呈现效果最好的视听设计","reference":"成片复现\n\n为 tiko. S–08 口袋鼓机创作《随手一拍，自成一曲》。用一张节拍表同时驱动八枚鼓垫的下压、指示灯、屏幕波形和乐曲。让观众先看到手感，再理解叠录和多种配色。\n\n交付 30 秒横屏影片，16∶9，3840 × 2160，每秒 60 帧，共 1800 帧，48 kHz 立体声。主体造型和文字以参考工程为准。\n\n圆角但紧凑的低矮机身、哑光浅色硅胶鼓垫、橙色滚花旋钮和大黑窗。印刷图标清晰，亮灯沿边缘扩散。图形部分沿用机身几何，不额外引入无关视觉元素。\n\n00.00–01.53 秒｜开拍\n从橙色大旋钮与放射刻度开始，旋钮转过一小段角度，几何纹理在白纸色背景上对齐首拍。\n\n01.53–06.29 秒｜亮相\n整机滑入右侧，左边组合 tiko.、口袋鼓机和 S–08。镜头保持轻俯视，屏幕亮起酸绿色波纹和笑脸。\n\n06.29–09.69 秒｜鼓垫\n贴近两排鼓垫。圆点、短线、三角和波浪印刷图标随鼓垫下压，边沿灯光逐个响应。\n\n09.69–14.05 秒｜节拍\n鼓垫的矩形轮廓扩展为彩色格子。红橙、黑白与荧光黄轮流接管构图，字块依节拍组成「敲出节奏」。\n\n14.05–17.56 秒｜波形\n从格子转为深色点阵。橙色与酸绿色两条波形上下叠加，随着第二层打击乐进入，显示「循环叠录」。\n\n17.56–21.23 秒｜旋钮\n放大机械滚花旋钮，镜头掠过表面细纹和指示线。用旋钮上的图形接回节拍符号。\n\n21.23–26.61 秒｜队列\n橙色背景上排列多台机器，浅色、深灰和橙色依次通过。让它们共享运动轨道，但错开落点。\n\n26.61–30.00 秒｜收束\n让最后一台浅色设备回到画面右侧，左侧依次落下字标、品类名和「随手一拍，自成一曲」。收尾让设备读得清。\n\n声音\n以项目 drumchart 为唯一音符事件表。底鼓提供重心，短军鼓和踩镲产生切分。鼓垫触发后迅速下压，释放比下压略慢。叠录段加入新的打击声部，结尾自然衰减。\n\n验收时检查首尾留白、运动方向、声音落点和字幕可读性。逐帧检查遮挡边缘和镜头接点。输出带声音的 MP4、可编辑工程及一份关键帧索引。\n\n画面与声音\n\n作品名为《tiko. · 随手一拍，自成一曲》。核心对象为S–08 口袋鼓机，以节拍图形组织全片。\n\n圆角但紧凑的低矮机身、哑光浅色硅胶鼓垫、橙色滚花旋钮和大黑窗。印刷图标清晰，亮灯沿边缘扩散。图形部分沿用机身几何，不额外引入无关视觉元素。\n\n以项目 drumchart 为唯一音符事件表。底鼓提供重心，短军鼓和踩镲产生切分。鼓垫触发后迅速下压，释放比下压略慢。叠录段加入新的打击声部，结尾自然衰减。\n\n先看无声分镜，再单听节奏，最后检查画面重音与声音起音。对照原片的机位、材料和字体进行修正，不添加无关字幕或额外产品规格。\n\n网页制作\n\n制作支持离线播放的 HTML 作品页，标题为 tiko.。按原片的 30 秒时间轴提供 8 个镜头入口，支持逐帧定位、全屏、静音、循环和提示词复制。\n\n复用 model.py 的机身与分组网格、design.py 的鼓垫贴花和 score.py 的实际鼓点时间。实时驱动八个鼓垫和灯，屏幕使用简化动态波形。用滑杆控制旋钮和键帽的离壳距离。\n\n3D 实验室提供鼓垫触发与按键高度的演示。以 Three.js 实时渲染，允许拖动旋转、缩放、切换材质、查看线框和导出当前姿态的静态 GLB。把原片、交互产品演示和原始制作资料分开展示。另打包不含视频的模型演示单文件，配上同一时长的音轨。","clip":"src/site/0.mp4","cover":"src/site/cover00.webp","pullV":"src/site/pullV00.webp","pull":"src/site/pull00.webp"}],signatureURL="src/art/signature.png",song="src/out/score.mp3",vert="in vec2 vertex;\nuniform vec4 bounds;\nuniform vec2 screen;\nuniform float angle;\nuniform float pad;\nout vec2 local;\nout vec2 pixel;\nvoid main(){\n vec2 h=bounds.zw*.5;\n local=vertex*(h+pad);\n vec2 x=vec2(cos(angle),sin(angle));\n vec2 y=vec2(-x.y,x.x);\n pixel=bounds.xy+local.x*x+local.y*y;\n gl_Position=vec4((pixel*2./screen-1.)*vec2(1.,SIGN_Y),0.,1.);\n}\n",frag="in vec2 local;\nin vec2 pixel;\nout vec4 outColor;\nuniform vec4 bounds;\nuniform vec2 screen;\nuniform vec4 fx;  // gain, blur, opacity, sweep\nuniform vec4 info; // masking edge, opening, index, shot time\nuniform sampler2D tex;\nuniform sampler2D movie;\nuniform int kind;\nfloat sat(float x){return clamp(x,0.,1.);}\nfloat rect(vec2 xy,vec2 h,float radius){\n vec2 q=abs(xy)-h+radius;\n return length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-radius;\n}\nfloat ramp(float a,float b,float x){\n float u=sat((x-a)/(b-a));return u*u*(3.-2.*u);\n}\nvec3 blurred(vec2 uv,float blur){\n if(blur\u003c.35)return texture(tex,uv).rgb;\n vec2 delta=blur*.64/bounds.zw;\n float l=log2(1.+blur*1.28);\n vec3 a=textureLod(tex,uv,l).rgb*2.;\n a+=textureLod(tex,uv+vec2(delta.x,delta.y),l).rgb;\n a+=textureLod(tex,uv+vec2(delta.x,-delta.y),l).rgb;\n a+=textureLod(tex,uv+vec2(-delta.x,delta.y),l).rgb;\n a+=textureLod(tex,uv-vec2(delta.x,delta.y),l).rgb;\n return a/6.;\n}\nvoid main(){\n vec2 h=bounds.zw*.5;\n vec2 uv=local/bounds.zw+.5;\n float aa=max(.65,fwidth(local.y)*.68);\n if(kind==0){\n   // A broad, feathered studio key, with a cool bounce under the carousel.\n   vec2 p=pixel/screen;\n   float k=.78*p.x+.65*p.y;\n   float key=exp(-4.35*(k-.07)*(k-.07)-1.4*(p.x-.38)*(p.x-.38));\n   float softbox=exp(-18.*(k-.26)*(k-.26)-1.8*p.y*p.y);\n   vec2 b=(p-vec2(1.04,1.24))*vec2(1.6,1.5);\n   float bounce=exp(-dot(b,b)*1.9);\n   vec3 c=vec3(.042,.043,.049);\n   c+=vec3(.166,.154,.138)*key+vec3(.081,.071,.060)*softbox;\n   c+=vec3(.124,.151,.176)*bounce;\n   float grain=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));\n   c+=.017*(grain-.5);\n   outColor=vec4(c,1.);return;\n }\n if(kind==3){\n    vec4 htext=texture(tex,uv);\n    float aa2=aa;\n    vec2 pos=pixel-screen*vec2(.5,.917);\n    float i=clamp(floor(pos.x/50.+4.),0.,7.);\n    vec2 p=pos-vec2((i-3.5)*50.,0.);\n    float bar=ramp(aa2,-aa2,rect(p,vec2(18.,3.),3.));\n    vec3 barcolor=vec3(.263,.261,.254);\n    if(abs(i-info.z)\u003c.1)barcolor=mix(vec3(.57,.54,.49),vec3(.964,.885,.75),ramp(1.,-1.,p.x+18.-36.*info.w));\n    outColor=mix(htext,vec4(barcolor,1.),bar);\n    outColor.a*=info.x;\n    return;\n }\n // Web and export share a single pre-typeset wordmark.\n if(kind==4){\n   vec4 letter=texture(tex,uv);\n   letter.a*=fx.z*(1.-smoothstep(-.07,.07,uv.x-info.w*1.16+.08));\n   outColor=letter;return;\n }\n float fold=(kind==1?info.w:0.);\n float blur=fx.y;\n float radius=min((kind==1?.09:.046)*bounds.z,.45*bounds.w);\n float dist=rect(local,h,radius);\n if(fold>0.){\n   // The paper edges become the three polygons of the original 44 x 38 symbol.\n   float trim=info.x==1.?abs(local.y):(h.y+(info.x==0.?-local.y:local.y))*(9./7.);\n   float tip=max(max(-local.x-h.x,abs(local.y)-h.y),.70*(local.x-h.x+trim));\n   dist=mix(dist,tip,smoothstep(.78,1.,fold));\n }\n float edgeWidth=aa+blur*1.33;\n float coverage=ramp(edgeWidth,-edgeWidth,dist);\n float d=rect(local-vec2(0.,21.),h-2.,radius);\n float shadow=.28*exp(-.00106*max(d,0.)*max(d,0.))+.22*ramp(19.,-3.,d);\n if(fold>0.)shadow*=1.-smoothstep(.25,.92,fold);\n if(kind==1 && info.y>.01)shadow*=1.05;\n if(kind==2 && (pixel.x\u003cinfo.x || pixel.y\u003c -info.x))discard;\n if(coverage\u003c.0001&&shadow\u003c.001)discard;\n vec3 color=blurred(uv,blur);\n if(kind==2){\n   bool vertical=bounds.z\u003c860.;\n   vec2 q=local+h-(vertical?vec2(448.,82.):vec2(675.,33.));\n   vec2 vv=vertical?vec2(352.,198.):vec2(496.,279.);\n   float hole=ramp(aa,-aa,rect(q-.5*vv,.5*vv,22.));\n   if(hole>.00001)color=mix(color,texture(movie,q/vv).rgb,hole);\n\n }\n if(kind==1){\n   float dl=uv.x+.46*uv.y-(fx.w*2.1-.29);\n   float sweep=.15*exp(-42.*dl*dl)+.081*exp(-396.*dl*dl);\n   float rim=ramp(-2.8,-.2,dist)*ramp(.45,.0,uv.y);\n   color+=sweep*(.62+.38*(1.-uv.y))+.155*rim;\n   color-=.058*ramp(-4.,0.,dist)*sat(uv.y+.15);\n }\n float luma=dot(color,vec3(.2126,.7152,.0722));\n color=mix(vec3(luma),color,.4+.6*fx.x);\n color=mix(vec3(.047,.045,.044),color,fx.x);\n if(fold>0.){\n   float stripe=uv.x+.25*uv.y+.16*info.x-(info.y*2.3-.3);\n   vec3 paper=mix(vec3(.996,.978,.936),vec3(.906,.835,.722),smoothstep(.75,.98,fold));\n   paper+=vec3(.085,.11,.167)*exp(-18.*stripe*stripe);\n   color=mix(color,paper,smoothstep(.12,.70,fold));\n }\n float alpha=coverage+shadow*(1.-coverage);\n outColor=vec4(color*coverage/max(alpha,.00001),alpha*fx.z);\n}\n";
+</script>
+<script>// Units are 1920x1080 design pixels. The center coordinate moves along a circular rail.
+(() => {
+ const tau = Math.PI*2;
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ const s=(a,b,t)=>smooth((t-a)/(b-a));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const mod=(v,k=8)=>(v%k+k)%k;
+ const near=x=>mod(x+4)-4;
+ const sweep=(x)=>{let u=clamp(x);return u*u*u*(10+u*(-15+6*u))};
+ const slide=(u,k=.045)=>{
+   u=clamp(u);
+   return sweep(u*1.26)+k*Math.sin(Math.PI*s(.54,1,u))*s(.54,.72,u);
+ };
+ const duration=52;
+ // The eighth sheet returns fully before the eight covers fan out and fold into the brand mark.
+ function phase(t){
+   if(t>=47.74)return {j:7,u:t-42,big:false};
+   let j=Math.floor((t+.18)/6),u=t-6*j;
+   let big=mod(j)===0;
+   return {j,u,big};
+ }
+ function position(t,delay=0) {
+   const {j,u,big}=phase(t);
+   let v=u-delay*s(-.18,.06,u);
+   if(u>1.45)return j;
+   let p=big?slide((v+.095)/1.32,.005):slide((v+.013)/.79,.031);
+   if(big)return j-9+9*p;
+   return j-1+p;
+ }
+ function closing(t,portrait,layer,d){
+   const C=portrait?450:960, Y=portrait?800:540, r=Math.abs(d);
+   const rank=d===0?0:Math.max(1,2*r-(d<0?1:0));
+   const j=d+.5;
+   const fan=sweep((t-47.78-r*.022)/.68);
+   const gather=sweep((t-48.52-(7-rank)*.043)/.55);
+   const a=j*(portrait?.153:.113);
+   const spread=portrait?355:1730;
+   const fanX=C+spread*Math.sin(a);
+   const fanY=Y-(portrait?25:56)+spread*(1-Math.cos(a))+(portrait?120:0)*a*a;
+   const breathe=Math.sin(Math.PI*gather);
+   // Staggered edge capture. Eight leaves settle into three aligned tiers.
+   const tier=Math.min(rank,2);
+   const fold=sweep((t-49.12-(2-tier)*.035)/.586);
+   const set=sweep((t-49.74)/.735);
+   const punch=Math.sin(Math.PI*s(49.59,49.97,t))**2;
+   const m=mix(portrait?5.72:4.92,portrait?4.64:2.72,set)*(1+.035*punch);
+   const markX=C+(portrait?0:-389)*set;
+   const markY=Y-(portrait?83:4)*set;
+   const W=tier===1?44:32, H=tier===1?8:7;
+   const tipX=markX+(.5*W-22)*m;
+   const tipY=markY+13.5*(tier-1)*m;
+   const cardW=mix(mix(layer.w,portrait?307:312,fan),portrait?395:362,gather);
+   const x=mix(mix(layer.x,fanX,fan),C+Math.sign(d)*Math.min(r,2)*5,gather);
+   const y=mix(mix(layer.y,fanY,fan),Y+4*rank,gather)-breathe*(40+r*8);
+   layer.x=mix(x,tipX,fold);layer.y=mix(y,tipY,fold);
+   layer.a=mix(mix(mix(layer.a,a,fan),d*.009,gather)-.08*Math.sign(d)*breathe,0,fold);
+   layer.w=mix(cardW,m*W,fold);
+   layer.h=mix(cardW*1.34,m*H,fold);
+   layer.light=mix(mix(layer.light,1-.022*rank,fan),1,fold);
+   layer.blur*=1-fan;layer.shine=3;
+   layer.opacity=rank>2?1-s(49.18,49.36,t):1;
+   layer.z=5-rank;
+   layer.tier=tier;layer.fold=fold;layer.glint=(t-49.57)/.55;
+ }
+ function scene(t,manual=null,portrait=false){
+   const {j,u,big}=phase(t);
+   const moving=manual!=null;
+   const ending=!moving&&t>=47.78;
+   const hud=moving?1:1-s(47.59,48.17,t);
+   const n=moving?manual.cursor:position(t);
+   const track=Math.round(n);
+   const active=mod(track);
+   const enter=big?1.36:1.22;
+   const ext=moving?manual.pull: (slide((u-enter)/.65,.014)-sweep((u-5.25)/.53));
+   const gleam=moving?manual.shine:(u-(big?.99:.50))/.75;
+   const clip=moving?manual.clip:Math.max(0,u-enter-.1);
+   const width=portrait?900:1920,height=portrait?1600:1080;
+   const layers=[];
+   const soften=s(0,.75,ext);
+   const float=2.7*Math.cos(t*tau/3);
+   for(let k=0;k<8;k++){
+     let di=near(n-k);
+     if(!ending&&Math.abs(di)>3.03)continue;
+     const lag=di*(big?.013:.037);
+     const d=moving?di+manual.dragLag*di:near(position(t,lag)-k);
+     let gap=Math.abs(d);
+     if(!ending&&gap>2.95)continue;
+     const a=d*.224;
+     const focus=1-s(.08,.89,gap);
+     const chosen=k===active;
+     const o=chosen?ext:0;
+     const other=chosen?0:soften;
+     let x=width*.5+2525*Math.sin(a),y=(portrait?812:569)+2525*(1-Math.cos(a))-focus*42;
+     x+=Math.sign(d)*122*other;
+     y+=34*other+float*(.55+.45*focus);
+     let scale=(.954+focus*.046)*(1-other*.035);
+     let angle=a+.019*Math.sin(Math.PI*d)*Math.exp(-gap);
+     const fast=(!moving && big)?s(.02,.24,u)*(1-s(.63,.88,u)):0;
+     const bright=(.365+.635*focus*(1-.89*fast)-.056*Math.min(1,Math.max(0,gap-1)))*(1-.465*other);
+     const blur=(1-focus)*Math.min(10,4.6+2.15*gap)+other*6+fast*4;
+     if(portrait){
+       x=450+(x-450)*1.075;angle*=1.23;
+       scale*=1.16;
+       y+=-336*o;
+       scale*=1-.265*o;angle-=.024*o;
+     }else{
+       x-=590*o; y-=4*o;
+       angle-=.031*o+.043*Math.sin(Math.PI*o);
+       scale*=1+.039*o;
+     }
+     const priority=focus*4-gap+(chosen?.02:0);
+     if(o>.001){
+       let px,py,pa,mask;
+       if(!portrait){
+         const edge=x+scale*250-34+o*1183;
+         px=edge-605;py=525+float*.75+Math.sin(o*Math.PI)*23;
+         pa=Math.sin(o*Math.PI)*.047;
+         mask=x-190;
+       }else{
+         px=450;py=y+335*scale-370-59+o*760;pa=.013*Math.sin(o*Math.PI);mask=-(y+335*scale-56);
+       }
+       layers.push({kind:2,i:k,x:px,y:py,w:portrait?842:1210,h:portrait?740:716,a:pa,light:1,blur:0,
+          opacity:s(.03,.18,o),shine:3,z:priority-.35,mask,open:o,clip});
+     }
+     layers.push({kind:1,i:k,x,y,w:500*scale,h:670*scale,a:angle,light:bright,blur,opacity:1,shine:chosen?gleam:3,z:priority,mask:0,open:o,clip:0});
+     if(ending){
+       const layer=layers[layers.length-1];
+       closing(t,portrait,layer,d);
+       if(layer.opacity===0)layers.pop();
+     }
+   }
+   if(ending&&t>49.78){
+     const reveal=sweep((t-49.78)/.87);
+     const travel=sweep((t-49.78)/.78);
+     const w=portrait?715:739;
+     const x=width/2+(portrait?0:85+438*(1-sweep((t-49.74)/.735)));
+     const y=height/2+(portrait?107:0)+(1-travel)*(portrait?46:8);
+     layers.push({kind:4,i:7,x,y,w,h:w/6.4,a:0,light:1,blur:0,opacity:s(49.9,50.29,t),
+       shine:3,z:8,mask:0,open:0,clip:0,reveal:portrait?reveal:sweep((t-49.90)/.81)});
+   }
+   layers.sort((a,b)=>a.z-b.z);
+   return {layers,hud,ending,active,badge:!moving&&big?0:active,ext,u,t,clip,width,height,progress:moving?manual.p:(u<.27&&active!==mod(j)&&!big?1:clamp(u/5.8))};
+ }
+ globalThis.Paper={duration,scene,s,clamp,near,mod,sweep,slide,position,phase};
+})();
+
+(() => {
+'use strict';
+const $=q=>document.querySelector(q), app=$('#app'), stage=$('#stage'), reader=$('#reader');
+const {scene,clamp,sweep,slide,s,near,mod}=Paper;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=items.length;
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>performance.now()/1000;
+const playIcon='M7 4 20 12 7 20z',stopIcon='M8 5v14 M16 5v14';
+const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+const vol='M3 9h4l5-4v14l-5-4H3z';
+const loud=vol+' M16 8q4 4 0 8M19 5q7 7 0 14';
+const muted=vol+' M16 9l6 6M22 9l-6 6';
+const full='M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6';
+const close='M6 6l12 12M18 6 6 18';
+$('#prev').innerHTML=svg('M15 5l-7 7 7 7');$('#next').innerHTML=svg('M9 5l7 7-7 7');
+$('#sound').innerHTML=svg(muted);$('#fs').innerHTML=svg(full);
+$('#read').innerHTML=svg('M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h5')+'查看提示词';
+$('#copy').innerHTML=svg('M9 9h12v12H9zM5 15H3V3h12v2')+'复制提示词';$('#dismiss').innerHTML=svg(close);
+const tickList=items.map((v,i)=>{
+ const b=document.createElement('button');
+ b.title=v.title;b.setAttribute('aria-label',v.title);b.onclick=()=>jump(i);
+ $('#ticks').appendChild(b);
+ return b;
+});
+const music=new Audio(song);music.loop=false;music.volume=.79;music.preload='auto';
+const signature=imageOf(signatureURL);
+let audible=false,portrait=false,stamp=0,finished=false,chromeAlpha=1;
+const chromeNodes=[$('header'),$('footer')],after=$('#after');
+function setChrome(alpha){
+ if(alpha!==chromeAlpha){
+   app.style.setProperty('--chrome',String(alpha));
+   for(const el of chromeNodes)el.inert=alpha<.2;
+   chromeAlpha=alpha;
+ }
+ after.hidden=!finished;
+}
+function restart(){
+ finished=false;held=null;transition=null;playing=false;auto=true;
+ epoch=now();t=0;stage.focus();syncMusic();
+}
+$('#again').onclick=restart;
+$('#browse').onclick=()=>{freeze();manual.cursor=0;manual.pull=0;manual.clip=0;stage.focus()};
+
+let t=1.015, epoch=0, current=0, lastIdx=-1,lastOpen, state=null,buttonOpen=false;
+let auto=!reduce,manual={cursor:0,pull:0,clip:0,shine:3,p:0,dragLag:0};
+let transition=null, playing=false, held=null, reading=false, pausedOnHide=false;
+let toast=0;
+function show(msg){
+ clearTimeout(toast);
+ $('#note').innerText=msg; $('#note').hidden=false;
+ toast=setTimeout(()=>$('#note').hidden=true,2100);
+}
+function mediaURL(url){
+ if(!url.startsWith('data:'))return url;
+ const a=url.indexOf(','),data=atob(url.slice(a+1));
+ const bytes=new Uint8Array(data.length);
+ for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+ return URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+}
+function imageOf(url){const m=new Image();m.src=url;return m}
+for(let item of items){
+ item.cover=imageOf(item.cover);item.pull=imageOf(item.pull);item.pullV=imageOf(item.pullV);
+ const v=document.createElement('video');
+ v.playsInline=true;v.muted=true;v.disableRemotePlayback=true;v.preload='metadata';
+ v.setAttribute('playsinline','');v.setAttribute('muted','');
+ v.src=mediaURL(item.clip);
+ item.v=v;item.clip=null;
+}
+const address=i=>'https://mlf631666711-cloud.github.io/remotion-gallery/downloads/'+items[i].slug+'.zip';
+function syncUI(){
+ setChrome(state.hud);
+ if(state.active!==lastIdx){
+  current=state.active;lastIdx=current;
+  $('#counter').textContent=pad(current+1)+' / '+pad(N);
+  $('#zip').href=address(current);
+  $('#copy').title='复制《'+items[current].title+'》人工提示词';
+  tickList.forEach((b,i)=>i===current?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  for(const [i,it] of items.entries())if(i!==current&&!it.v.paused)it.v.pause();
+ }
+ const open=transition?transition.open:state.ext>.36;
+ if(open!==lastOpen){
+  lastOpen=buttonOpen=open;
+  $('#pull').innerHTML=svg(open?'M3 12h17m-10-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7')+(open?'收回卡片':'抽出提示词');
+ }
+}
+function syncMusic(){
+ $('#auto i').innerHTML=svg(auto?stopIcon:playIcon);
+ $('#auto span').innerText=auto?'暂停展播':'自动展播';
+ $('#auto').setAttribute('aria-pressed',String(auto));
+ $('#sound').innerHTML=svg(audible?loud:muted);
+ $('#sound').setAttribute('aria-label',audible?'关闭配乐':'开启配乐');
+ $('#sound').setAttribute('aria-pressed',String(audible));
+ if(!auto||finished||!audible||reading||document.hidden){music.pause();return}
+ music.currentTime=Math.min(t,Paper.duration);
+ music.play().catch(()=>{if(auto&&audible&&!reading){audible=false;syncMusic();show('未能开启配乐，请重新点击声音按钮')}});
+}
+function freeze(){
+ if(!state)return;
+ if(auto || transition || finished){
+  const c=state.layers.find(e=>e.kind===1&&e.i===state.active);
+  manual={cursor:finished?N-1:auto?Paper.position(t):manual.cursor,pull:state.ext,clip:state.clip,shine:c?.shine??3,dragLag:0,p:0};
+ }
+ finished=false;auto=false;transition=null;playing=false;syncMusic();
+}
+function roll(){
+ if(finished){restart();return}
+ if(auto){freeze();return}
+ if(!state)return;
+ transition=null;auto=true;playing=false;
+ t=current*6+(state.ext>.45?Math.min(5.05,1.35+state.clip):.935);
+ epoch=now()-t;syncMusic();
+}
+function animateTo(n,open){
+ freeze();
+ const a=manual.cursor,d=near(n-a);
+ const mv=Math.abs(d)>.002;
+ const closeFor=manual.pull>.001&&mv?.36:0;
+ const moveFor=mv?Math.min(1.15,.63+.139*Math.abs(d)):0;
+ const pullFor=open?.59:(!mv&&manual.pull>0?.41:0);
+ transition={a,d,from:manual.pull,open,start:now(),closeFor,moveFor,pullFor,dur:closeFor+moveFor+pullFor,mv};
+ if(!mv&&open)manual.clip=0;
+}
+function jump(n){animateTo(mod(n),false)}
+function step(by){jump((transition?Math.round(transition.a+transition.d):current)+by)}
+function pull(){animateTo(current,!buttonOpen)}
+function manualTick(dt){
+ if(transition){
+  let {a,d,from,open,start,closeFor,moveFor,pullFor,dur,mv}=transition;
+  const u=reduce?dur+1:now()-start;
+  if(u<closeFor){manual.pull=from*(1-sweep(u/closeFor));}
+  else if(u<closeFor+moveFor){
+   const f=(u-closeFor)/moveFor;
+   manual.cursor=a+d*slide(f,.023);
+   manual.dragLag=-.061*Math.sign(d)*Math.sin(Math.PI*f)**2;
+   manual.pull=0;manual.clip=0;manual.shine=(f-.53)*1.74;
+  }else{
+   manual.cursor=a+d;manual.dragLag=0;
+   const f=pullFor?(u-closeFor-moveFor)/pullFor:1;
+   manual.pull=open?(mv?0:from)+(1-(mv?0:from))*slide(f,.014):(mv?0:from)*(1-sweep(f));
+   if(open)manual.clip+=dt;
+  }
+  if(u>=dur){
+   manual.cursor=mod(Math.round(a+d));manual.pull=Number(open);
+   transition=null;playing=open;
+  }
+ }else if(!held){
+  if(playing)manual.clip=mod(manual.clip+dt,4.45);
+  if(!reduce&&manual.shine<1.32)manual.shine+=dt*1.85;
+ }
+}
+function clipTick(){
+ const v=items[current].v;
+ const play=state.ext>.001&&!reading&&(auto||playing||transition?.open);
+ if(state.ext<=.001){if(!v.paused)v.pause();return}
+ const target=mod(state.clip,4.46);
+ if(v.readyState>=1&&!v.seeking&&Math.abs(v.currentTime-target)>(play?.119:.03))v.currentTime=target;
+ if(play&&v.paused&&!v._pending){v._pending=true;v.play().catch(()=>{}).finally(()=>v._pending=false)}
+ if(!play&&!v.paused)v.pause();
+}
+function resize(){
+ const w=app.clientWidth,h=app.clientHeight;
+ portrait=w<=h;
+ const scale=Math.min(devicePixelRatio||1,Math.max(1,2240/Math.max(w,h)),2.5);
+ stage.style.width=w+'px';stage.style.height=h+'px';
+ stage.width=Math.round(scale*w);stage.height=Math.round(scale*h);
+}
+// Frame the cards inside the controls. The studio gradient fills the whole viewport.
+function fit(sc){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ const fit=Math.max(.01,Math.min(w/sc.width,(h-(portrait?120:0))/sc.height));
+ const dx=(w/fit-sc.width)*.5,dy=(h/fit-sc.height)*.5-(portrait?23/fit:0);
+ for(const l of sc.layers){
+  l.x+=dx;l.y+=dy;
+  if(l.kind===2)l.mask+=portrait?-dy:dx;
+ }
+ sc.width=w/fit;sc.height=h/fit;
+ return sc;
+}
+function renderer(){
+ const gl=stage.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false});
+ if(!gl)return fallback();
+ function shader(type,src){
+  const h=gl.createShader(type);
+  gl.shaderSource(h,'#version 300 es\nprecision highp float;\n#define SIGN_Y -1.\n'+src);
+  gl.compileShader(h);
+  if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));
+  return h;
+ }
+ const prog=gl.createProgram();
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,vert));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,frag));
+ gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+ gl.useProgram(prog);
+ const U={};
+ 'angle pad bounds screen tex movie kind fx info'.split(' ').forEach(key=>U[key]=gl.getUniformLocation(prog,key));
+ gl.uniform1i(U.tex,0);gl.uniform1i(U.movie,1);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const attr=gl.getAttribLocation(prog,'vertex');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+ function make(img){
+  const e=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,e);
+  const p=(key,val)=>gl.texParameteri(gl.TEXTURE_2D,key,val);
+  p(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);p(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);p(gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  p(gl.TEXTURE_MIN_FILTER,img?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  if(img){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D)}
+  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([26,30,38,255]));
+  return e;
+ }
+ for(const it of items){it.a=make(it.cover);it.b=make(it.pull);it.vertical=make(it.pullV)}
+ const signatureTexture=make(signature);
+ gl.activeTexture(gl.TEXTURE1);
+ const movie=make(null);gl.activeTexture(gl.TEXTURE0);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ let vi=-1,vt=-1;
+ stage.addEventListener('webglcontextlost',e=>{e.preventDefault();show('渲染已暂停，正在恢复')});
+ stage.addEventListener('webglcontextrestored',()=>location.reload());
+ function sceneDraw(sc){
+  const {width,height,layers}=sc;
+  gl.viewport(0,0,stage.width,stage.height);
+  gl.uniform2f(U.screen,width,height);
+  gl.uniform4f(U.bounds,width/2,height/2,width,height);
+  gl.uniform1i(U.kind,0);gl.uniform1f(U.angle,0);gl.uniform1f(U.pad,0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  for(const l of layers){
+   const it=items[l.i];
+   gl.uniform1i(U.kind,l.kind);gl.uniform1f(U.pad,82);
+   gl.uniform4f(U.bounds,l.x,l.y,l.w,l.h);gl.uniform1f(U.angle,l.a);
+   gl.uniform4f(U.fx,l.light,l.blur,l.opacity,l.shine);
+   gl.uniform4f(U.info,l.tier??l.mask,l.glint??l.open,l.i,l.reveal??l.fold??0);
+   gl.bindTexture(gl.TEXTURE_2D,l.kind===4?signatureTexture:l.kind===1?it.a:(portrait?it.vertical:it.b));
+   if(l.kind===2){
+    const v=it.v;
+    if(vi!==l.i||v.currentTime!==vt){
+     gl.activeTexture(gl.TEXTURE1);
+     gl.bindTexture(gl.TEXTURE_2D,movie);
+     if(v.readyState>=2){
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+       vi=l.i;vt=v.currentTime;
+     }else if(vi!==l.i){
+       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([25,29,38,255]));vi=l.i;vt=-1;
+     }
+     gl.activeTexture(gl.TEXTURE0);
+    }
+   }
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+ }
+ return sceneDraw;
+}
+function fallback(){
+ const c=stage.getContext('2d');
+ return sc=>{
+  c.setTransform(stage.width/sc.width,0,0,stage.height/sc.height,0,0);
+  const bg=c.createLinearGradient(0,0,sc.width*.83,sc.height);
+  bg.addColorStop(0,'#373431');bg.addColorStop(.19,'#48423b');bg.addColorStop(.60,'#101012');bg.addColorStop(.78,'#0b0b0d');bg.addColorStop(1,'#232931');
+  c.fillStyle=bg;c.fillRect(0,0,sc.width,sc.height);
+  for(const l of sc.layers){
+   const it=items[l.i];c.save();
+   if(l.kind===2){c.beginPath();c.rect(Math.max(0,l.mask),Math.max(0,-l.mask),sc.width,sc.height);c.clip()}
+   c.translate(l.x,l.y);c.rotate(l.a);c.translate(-l.w/2,-l.h/2);
+   c.globalAlpha=l.opacity*l.light;
+   if(l.kind===4){
+     c.beginPath();c.rect(0,0,l.w*l.reveal,l.h);c.clip();
+     c.drawImage(signature,0,0,l.w,l.h);c.restore();continue
+   }
+   if(l.fold>.78){
+     const w=l.w,h=l.h,corner=9*w/32*s(.78,1,l.fold);
+     c.beginPath();c.moveTo(0,0);
+     if(l.tier===1){c.lineTo(w-h/2,0);c.lineTo(w,h/2);c.lineTo(w-h/2,h)}
+     else{c.lineTo(w-(l.tier===0?corner:0),0);c.lineTo(w-(l.tier===2?corner:0),h)}
+     c.lineTo(0,h);c.closePath();c.fillStyle='#e7d5b8';c.fill();c.restore();continue
+   }
+   c.beginPath();c.roundRect(0,0,l.w,l.h,l.kind===1?l.w*.09:37);c.clip();
+   if(l.blur>1)c.filter='blur('+l.blur*.43+'px)';
+   c.drawImage(l.kind===1?it.cover:(portrait?it.pullV:it.pull),0,0,l.w,l.h);
+   if(l.fold>0){c.globalAlpha*=s(.12,.70,l.fold);c.fillStyle="#faf6ee";c.fillRect(0,0,l.w,l.h)}
+   if(l.kind===2&&it.v.readyState>=2){if(portrait){c.translate(55-128*1.064,27);c.scale(1.064,1.064)}c.beginPath();c.roundRect(128,242,688,387,22);c.clip();c.drawImage(it.v,128,242,688,387)}
+   c.restore()
+  }
+ }
+}
+
+
+function point(e){
+ const r=stage.getBoundingClientRect();
+ return [(e.clientX-r.x)/r.width*state.width,(e.clientY-r.y)/r.height*state.height];
+}
+function hit(e){
+ const [x,y]=point(e);
+ return state.layers.slice().reverse().find(l=>{
+  const u=x-l.x,v=y-l.y,c=Math.cos(l.a),q=Math.sin(l.a);
+  return Math.abs(c*u+q*v)<l.w/2&&Math.abs(-q*u+c*v)<l.h/2&&x>=l.mask&&y>=-l.mask;
+ });
+}
+stage.onpointerdown=e=>{
+ if(!state||!e.isPrimary||e.button)return;
+ if(state.ending){freeze();return}
+ const [x,y]=point(e);
+ freeze();manual.dragLag=0;
+ stage.setPointerCapture(e.pointerId);
+ held={x,y,el:hit(e),initial:state.ext,cursor:manual.cursor,moved:false,v:0,lastT:now(),lastX:x};
+};
+stage.onpointermove=e=>{
+ if(!held||!e.isPrimary)return;
+ const [x,y]=point(e), dx=x-held.x,dy=y-held.y;
+ if(!held.moved&&Math.hypot(dx,dy)<14)return;
+ if(!held.moved)held.vertical=portrait&&Math.abs(dy)>Math.abs(dx);
+ held.moved=true;
+ if(held.vertical)manual.pull=clamp(held.initial+dy/443);
+ else{
+  manual.pull=Math.max(0,held.initial-Math.abs(dx)/293);
+  manual.cursor=held.cursor+dx/532;
+  held.v=.6*held.v+.4*(x-held.lastX)/Math.max(.008,now()-held.lastT);
+  held.lastX=x;held.lastT=now();
+ }
+};
+function release(e){
+ if(!held)return;
+ const h=held;held=null;
+ if(h.moved){
+  if(h.vertical)animateTo(current,manual.pull>.5);
+  else {
+   const v=now()-h.lastT<.13?Math.min(.69,Math.max(-.69,h.v/3500)):0;
+   jump(Math.round(manual.cursor+v));
+  }
+ }else if(h.el?.kind===2){readAll()}
+ else if(h.el?.i!==undefined&&h.el.i!==current)jump(h.el.i);
+ else pull();
+}
+stage.onpointerup=release;
+stage.onpointercancel=()=>{held=null;jump(current)};
+function readAll(){
+ if(reader.open||!state)return;
+ freeze();
+ reading=true;items[current].v.pause();
+ const item=items[current];
+ $('#genre').textContent=pad(current+1)+'　'+item.style;
+ $('#reader h2').textContent=item.title;
+ selectVersion(false);
+ reader.showModal();
+}
+$('#brief').onclick=()=>selectVersion(false);
+$('#reference').onclick=()=>selectVersion(true);
+function selectVersion(reference){
+ const text=$('#text'),item=items[current];
+ $('#brief').setAttribute('aria-pressed',String(!reference));
+ $('#reference').setAttribute('aria-pressed',String(reference));
+ const content=reference?item.reference:item.prompt;
+ text.replaceChildren();
+ // Preserve clipboard and saved text, including line breaks and the author's punctuation.
+ for(const p of content.split(/((?:视觉风格|氛围|节奏)：)/g)){
+   if(/^(视觉风格|氛围|节奏)：$/.test(p)){
+     const label=document.createElement('strong');label.textContent=p;text.appendChild(label)
+   }else text.appendChild(document.createTextNode(p))
+ }
+ $('#part').textContent='复制提示词';
+ text.scrollTop=0;
+}
+async function copy(str,part=false){
+ let ok=false;
+ try{await navigator.clipboard.writeText(str);ok=true}catch{
+  const t=document.createElement('textarea');
+  (part?reader:app).appendChild(t);
+  t.style.cssText='position:fixed;inset:0;opacity:0';t.value=str;t.select();
+  try{ok=document.execCommand('copy')}catch{}
+  t.remove()
+ }
+ if(ok){
+  if(part){$('#part').textContent='已复制';setTimeout(()=>$('#part').textContent='复制提示词',1550)}
+  else show('已复制《'+items[current].title+'》人工提示词')
+ }else{
+  if(!part){readAll();$('#text').textContent=str}
+  const sel=getSelection(),rng=document.createRange();rng.selectNodeContents($('#text'));sel.removeAllRanges();sel.addRange(rng);
+  $('#part').textContent='请手动复制'
+ }
+}
+$('#read').onclick=readAll;
+$('#dismiss').onclick=()=>reader.close();
+reader.onclick=e=>{if(e.target===reader){const r=reader.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)reader.close()}};
+reader.onclose=()=>{reading=false;stamp=now();playing=manual.pull>.6};
+$('#part').onclick=()=>copy($('#text').textContent,true);
+$('#copy').onclick=()=>copy(items[current].prompt);
+$('#md').onclick=()=>{
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([$('#text').textContent],{type:'text/markdown;charset=utf-8'}));
+ link.download=items[current].slug+($('#reference').getAttribute('aria-pressed')==='true'?'-STYLE.md':'-PROMPTS.md');link.href=url;link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+};
+$('#auto').onclick=roll;$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#pull').onclick=pull;
+$('#sound').onclick=()=>{audible=!audible;if(audible&&!auto)roll();else syncMusic()};
+$('#fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await app.requestFullscreen()}catch{show('此浏览器不支持全屏')}};
+if(!document.fullscreenEnabled)$('#fs').hidden=true;
+addEventListener('keydown',e=>{
+ if(!state||reader.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();step(e.code==='ArrowRight'?1:-1)}
+ else if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();roll()}
+ else if(e.code==='Enter'&&!e.target.closest('button,a')){e.preventDefault();pull()}
+ else if(e.code==='Escape'&&buttonOpen)animateTo(current,false);
+ else if(e.code==='KeyM')$('#sound').click();
+ else if(e.code==='KeyF')$('#fs').click();
+ else if(e.key>='1'&&e.key<='8'&&e.key.length===1)jump(Number(e.key)-1)
+});
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){music.pause();items[current].v.pause();pausedOnHide=true}
+ else if(pausedOnHide){pausedOnHide=false;stamp=now();epoch=stamp-t;syncMusic()}
+});
+async function init(){
+ resize();
+ await Promise.all([signature.decode(),...items.flatMap(r=>[r.cover.decode(),r.pull.decode(),r.pullV.decode()])]);
+ const render=renderer();
+ stamp=now();epoch=stamp-t;
+ syncMusic();
+ function draw(){
+  const time=now(),dt=clamp(time-stamp);
+  stamp=time;
+  if(!document.hidden&&!reading){
+   if(auto){
+     t=audible&&music.ended?Paper.duration:audible&&!music.paused&&music.readyState>=2?music.currentTime:time-epoch;
+     if(t>=Paper.duration){
+       t=Paper.duration;finished=true;auto=false;syncMusic();
+     }
+   }else if(!finished)manualTick(dt);
+   state=fit(scene(t,auto||finished?null:manual,portrait));
+   syncUI();clipTick();render(state);
+  }
+  requestAnimationFrame(draw)
+ }
+ draw();$('#load').hidden=true;
+}
+init().catch(e=>{console.error(e);$('#load').textContent='请在 Chrome 或 Edge 中打开完整文件。'});
+})();
+</script>
+<style>
+#tpl{padding:clamp(16px,4vw,30px);max-height:90dvh;max-width:92vw;width:660px;border-radius:18px;background:#222220;color:#faf6ec;border:1px solid #ffffff24;box-shadow:0 20px 95px #0009}
+#tpl::backdrop{background:#080706bb;backdrop-filter:blur(10px)}
+#tpl .tpl-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#tpl button,#tpl a{font:600 14px/1.5 "Microsoft YaHei",sans-serif;border:0;color:#e9d0aa;background:transparent;min-height:36px;padding:0;cursor:pointer}
+#tpl b{font-size:22px}#tpl .tpl-versions{display:flex;gap:20px;margin:14px 0}
+#tpl button[aria-pressed]{color:#bdb8b0}#tpl button[aria-pressed=true]{color:#f1d7aa;box-shadow:0 2px #f1d7aa}
+#tpl pre{margin:16px 0;max-height:48dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.85 "Microsoft YaHei",sans-serif}
+#tpl #tplCopy{background:#ecd6b3;color:#211e18;padding:9px 16px;border-radius:9px}
+</style>
+<dialog id="tpl" aria-labelledby="tplTitle">
+ <div class="tpl-row"><b id="tplTitle"></b><button id="tplClose" aria-label="关闭模板提示词">关闭 ×</button></div>
+ <div class="tpl-versions"><button type="button" aria-pressed="true" data-tpl="prompt">创作需求</button><button type="button" aria-pressed="false" data-tpl="reference">制作拆解</button></div>
+ <pre id="tplText" tabindex="0"></pre>
+ <div class="tpl-row"><a href="https://mlf631666711-cloud.github.io/remotion-gallery/downloads/prompt-cards.zip" download>下载模板源码 ↓</a><button id="tplCopy" aria-live="polite">复制提示词</button></div>
+</dialog>
+<script>
+(()=>{
+ const data={
+  "title": "卡片展播",
+  "prompt": "我有 8 支风格不同的动画，想做成一套能翻看的作品卡片。选中一张，就从卡片背后抽出一页纸，上面能读到我给模型的需求，右上角同步播放对应的短片。背景用暗调渐变，最后把所有卡片收回来，露出 Remotion Gallery 标识。做成能离线打开的 HTML，手机上也能翻卡、复制提示词。",
+  "reference": "为 8 部动画制作一段 52 秒的卡片展播，横屏 16:9，另做 9:16 竖屏适配。每部展示 6 秒，片尾 4 秒。\n\n暗调摄影棚渐变背景，左上暖灰、右下冷灰。纸卡采用暖白底、产品主图和独立识别色。卡片沿弧线排布，侧卡降低亮度并逐步虚焦。\n\n当前卡片抬升并向左让位，从背面抽出纸页，展示完整人工提示词，右上角播放对应短片。竖屏改为上移、下抽。纸页归位后切换下一张。结尾八卡合拢为三道横线，再展开 Remotion Gallery 字标。\n\n制作可离线打开的 HTML，支持自动播放、拖动换卡、暂停、阅读和复制完整提示词。区分网页控件与导出画面。用同一时间轴驱动动作和纸张拟音。",
+  "description": "把 8 部作品排成弧形卡组，抽出提示词，边读边看短片。"
+};
+ const el=id=>document.getElementById(id), dialog=el('tpl'), text=el('tplText'), copy=el('tplCopy');
+ const versions=dialog.querySelectorAll('[data-tpl]');
+ const choose=key=>{
+   versions.forEach(v=>v.setAttribute('aria-pressed',String(v.dataset.tpl===key)));
+   copy.textContent='复制提示词';
+   text.textContent=data[key];text.scrollTop=0;
+ };
+ el('tplTitle').textContent=data.title;
+ el('templateInfo').onclick=()=>{
+   if(el('auto')?.getAttribute('aria-pressed')==='true')el('auto').click();
+   if(el('play')?.textContent==='暂停')el('play').click();
+   choose('prompt');dialog.showModal()
+ };
+ versions.forEach(v=>v.onclick=()=>choose(v.dataset.tpl));
+ el('tplClose').onclick=()=>dialog.close();
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(text.textContent)}
+   catch{
+     const selection=window.getSelection();selection.removeAllRanges();selection.selectAllChildren(text);
+     let ok=false;try{ok=document.execCommand('copy')}catch{}
+     if(!ok){copy.textContent='请手动复制';return}
+     selection.removeAllRanges()
+   }
+   copy.textContent='已复制'
+ };
+})();
+</script>
+</body></html>

@@ -17,7 +17,7 @@
     const p = new URLSearchParams(location.search);
     const model = models.find(s => s.toLowerCase() === p.get('model')?.toLowerCase()) || '';
     const sort = p.get('sort') === 'old' ? 'old' : '';
-    const view = p.get('view') === 'source' ? 'source' : 'demo';
+    const view = ['source','templates'].includes(p.get('view')) ? p.get('view') : 'demo';
     visible = works.filter(w => !model || w.model === model);
     if (!sort) visible.reverse();
     selected = visible.find(w => w.slug === p.get('work')) || visible[0];
@@ -25,6 +25,7 @@
   }
   function url(patch={}, base='index.html', hash='') {
     const next = {...state, ...patch};
+    if (next.view === 'templates') return base + '?view=templates' + hash;
     const params = new URLSearchParams();
     for (const k of ['model','view','work','sort']) {
       if (!next[k] || (k === 'view' && next.view === 'demo') || (k === 'work' && next.view !== 'source')) continue;
@@ -62,6 +63,60 @@
       (r.prompt ? '<div class="prose"><div class="prompt" tabindex="0">'+esc(r.prompt)+'</div></div>' :
         '<div class="legacy"><h3>源码包内容</h3><p>解压后用浏览器打开 index.html 即可观看。主文件保留播放与交互，另附可按时间定位的 .render.html，便于逐帧出片。</p></div>')+'</div></div>';
   }
+  const templates = window.motionTemplates;
+  const tplFolder = i => 'templates/' + templates[i ? 1 : 0].slug + '/';
+  const tplHref = i => tplFolder(i)+'index.html'+(i>=2?'?scene='+(i-1):'');
+  const tplZip = i => 'downloads/'+templates[i ? 1 : 0].slug+'.zip';
+  const tplSource = i => 'https://github.com/mlf631666711-cloud/remotion-gallery/tree/main/'+tplFolder(i);
+  function templateCard(row, i) {
+    const suite=templates[i?1:0], href=tplHref(i);
+    const title=esc(row.title), part=i>=2;
+    const poster=tplFolder(i)+(part?'scene-'+(i-1):'cover')+'.webp';
+    const tag=part?'0'+(i-1)+' / 06':i?'6 个场景 · 可换素材':'8 张卡片 · 横竖屏';
+    const seconds=part?5:i?30:52;
+    return '<article class="tpl-card" id="tpl-'+i+'">'+
+      '<a class="cover" href="'+href+'" aria-label="在线体验 '+title+'"><img src="'+poster+'" alt="" width="960" height="540" '+(part?'loading="lazy"':'')+'><b>'+play+'</b><time>'+seconds+'s</time></a>'+
+      '<div class="caption"><div class="info"><span>'+tag+'</span><a href="'+tplSource(i)+'" target="_blank" rel="noopener">GitHub '+arrow+'</a></div>'+
+      '<h2><a href="'+href+'">'+title+'</a></h2><p>'+esc(row.description)+'</p>'+
+      '<div class="actions"><a class="action launch" href="'+href+'">'+play+'在线体验</a>'+
+      '<button class="action copy" data-tpl-copy="'+i+'" aria-label="复制提示词 · '+title+'">'+copy+'复制提示词</button>'+
+      '<a class="action download" download href="'+tplZip(i)+'" aria-label="下载源码 · '+esc(suite.title)+' · '+suite.mb+' MB" title="下载整套 '+esc(suite.title)+' · '+suite.mb+' MB">'+down+(part?'整套源码':'下载源码')+'</a>'+
+      '<button class="more" data-inspect="'+i+'" aria-haspopup="dialog">查看提示词'+arrow+'</button></div>'+
+      '</div></article>';
+  }
+  function templateGallery() {
+    return '<div class="templates"><div class="tpl-head"><h2>动效模板</h2><span>2 套模板 · HTML</span></div>'+
+      '<div class="tpl-grid">'+templates.slice(0,2).map(templateCard).join('')+'</div>'+
+      '<div class="tpl-head"><h2>按场景体验</h2><span>每段 5 秒 · 源码包含全部六段</span></div>'+
+      '<div class="tpl-grid scenes">'+templates.slice(2).map((v,i)=>templateCard(v,i+2)).join('')+'</div></div>';
+  }
+  function inspectTemplate(i) {
+    const box=$('#inspect'), row=templates[i];
+    clearTimeout(timer);$('#toast').hidden=true;
+    box.querySelector('strong').textContent=row.title;
+    box.querySelector('a').href=tplHref(i);
+    const text=box.querySelector('pre'), copyBtn=box.querySelector('.copy');
+    const buttons=box.querySelectorAll('[data-edition]');
+    const change=key=>{
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(key===b.dataset.edition)));
+      text.textContent=row[key];text.scrollTop=0;
+      copyBtn.innerHTML=copy+'复制提示词';
+      copyBtn.onclick=async()=>{
+        const value=row[key];
+        let ok=false;
+        try{await navigator.clipboard.writeText(value);ok=true;}catch{
+          const selection=getSelection();selection.removeAllRanges();selection.selectAllChildren(text);
+          try{ok=document.execCommand('copy')}catch{}
+          if(ok)selection.removeAllRanges();
+        }
+        if(text.textContent===value)copyBtn.textContent=ok?'已复制':'请手动复制';
+      };
+    };
+    buttons.forEach(btn=>btn.onclick=()=>change(btn.dataset.edition));
+    change('prompt'); box.showModal();
+  }
+
+
   function render() {
     clearTimeout(timer);$('#toast').hidden=true;
     read();
@@ -72,11 +127,21 @@
       link.href=url({view,work:state.work});
       link.dataset.route='';
     });
+    $('.toolbar').hidden=state.view==='templates';
+    if (state.view==='templates') {
+      document.title='动效模板 | Remotion Gallery';
+      $('#result').innerHTML=templateGallery();
+      $('#summary').textContent='动效模板，2 套模板，6 个应用场景';
+      if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'});
+      return;
+    }
     $('#filters').innerHTML = ['',...models].map(model => {
       const count = works.filter(w=>!model||w.model===model).length;
       return '<a class="filter '+model+'" data-route href="'+url({model,work:''})+'" '+(model===state.model?'aria-current="true"':'')+'>'+(model||'全部')+'<span>'+count+'</span></a>';
     }).join('');
     $('#sort span').textContent=state.sort?'最早优先':'最新优先';
+    $('#sort').title=state.sort?'最早优先，点击改为最新优先':'最新优先，点击改为最早优先';
+    $('#sort').setAttribute('aria-label',$('#sort').title);
     $('#sort').classList.toggle('reverse',!!state.sort);
     $('#result').innerHTML=state.view==='demo'?'<div class="grid">'+visible.map(card).join('')+'</div>':library();
     $('#summary').textContent=(state.model||'全部')+'，'+visible.length+' 部作品'+(state.view==='source'?'，当前作品 '+selected.title:'');
@@ -116,11 +181,15 @@
       return;
     }
     clearTimeout(timer);
-    $('#toast').textContent='已复制「'+row.title+'」的'+(version==='breakdown'?'拆解提示词':'人工提示词');
+    $('#toast').textContent='已复制「'+row.title+'」的'+(templates.includes(row)?'动效提示词':version==='breakdown'?'拆解提示词':'人工提示词');
     $('#toast').hidden=false;
     timer=setTimeout(()=>$('#toast').hidden=true,2300);
   }
   document.addEventListener('click',e=>{
+    const inspect=e.target.closest('[data-inspect]');
+    if(inspect)return inspectTemplate(+inspect.dataset.inspect);
+    const tplCopy=e.target.closest('[data-tpl-copy]');
+    if(tplCopy)return copyPrompt(templates[+tplCopy.dataset.tplCopy]);
     const choice=e.target.closest('[data-version]');
     if(choice) {
       clearTimeout(timer);$('#toast').hidden=true;

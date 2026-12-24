@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一张卡片，六种用法 · Remotion Gallery</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ecd6b3;--pale:#f4f2ed;--dim:#adaaa1}
+body{margin:0;background:#101111;color:var(--pale);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1540px;width:93%;margin:auto;padding:21px 0 48px}
+header,footer,.controls,.brand,.rail,.line,.bar{display:flex;align-items:center}
+header,footer{justify-content:space-between}header{margin:2px 0 21px}
+.brand{font:bold 23px/1 Arial,sans-serif;letter-spacing:-1.1px;gap:11px}
+svg{width:31px;fill:var(--gold)}
+a{color:var(--dim);text-decoration:none}button,input{font:inherit}button,a,summary,label{cursor:pointer}
+button{color:var(--pale);border:none;background:none;font-weight:500;white-space:nowrap}
+button:hover,a:hover,summary:hover{color:var(--gold)}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24vw,354px);gap:clamp(18px,2.6vw,46px);align-items:center;border-block:1px solid #ffffff22;padding:25px 0}
+.viewer{position:relative;min-width:0}canvas{display:block;max-width:100%;width:100%;aspect-ratio:16/9;background:#181716;border-radius:13px;touch-action:none}
+canvas:fullscreen{border-radius:0;object-fit:contain;background:#111}#loading{position:absolute;left:42%;top:42%}
+.controls{gap:13px;margin-top:16px;font-size:13px}.controls button{padding:6px}
+#seek{--p:0%;appearance:none;width:100%;height:4px;background:linear-gradient(90deg,var(--gold) 0 var(--p),#494947 var(--p));cursor:pointer;border-radius:2px;min-width:30px}
+#seek::-webkit-slider-thumb{appearance:none;width:11px;height:11px;background:var(--pale);border-radius:50%}
+#time{font:13px Consolas,monospace;white-space:nowrap;color:#d4cfc6}
+aside{min-width:0}h1{font:650 clamp(28px,2.4vw,40px)/1.3 "Microsoft YaHei",sans-serif;letter-spacing:-.06em;margin:0 0 5px}
+p{margin:0;color:var(--dim)}.rail{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:22px 0}
+.rail button{text-align:left;padding:11px 0 11px 11px;border-radius:7px;background:#202121;border:1px solid #ffffff0b;font-size:14px}
+small{font:13px Consolas,monospace;color:#b2b0a9;margin-right:8px}
+.rail button[aria-pressed=true]{color:#211f1b;background:var(--gold)}.rail button[aria-pressed=true] small{color:#7a6451}
+h2{font-size:21px;margin:0}.bar{justify-content:space-between;gap:5px}#copy{font-size:13px;color:var(--gold);padding:0}
+#how{margin:6px 0;min-height:3.3em;color:#e3e0d9}#use{font-size:13px;letter-spacing:.03em}
+footer{margin:15px 0;align-items:flex-start;gap:16px;font-size:14px}
+details{max-width:85%}summary{color:var(--gold)}.line{flex-wrap:wrap;gap:12px;margin:12px 0}
+.load,input[type=text]{padding:8px 13px;background:#222;border:1px solid #444;border-radius:6px}
+.line input[type=text]{width:210px}#label{vertical-align:-2px;accent-color:var(--gold)}pre{white-space:pre-wrap;font:inherit}
+@media(max-width:910px){section{display:block;padding:15px 0}aside{margin:26px 0 9px}.rail{grid-template-columns:repeat(3,1fr);margin:14px 0}#how{min-height:1.6em}header{margin-bottom:14px}.brand{font-size:19px}header a{font-size:13px}footer{flex-wrap:wrap}details{max-width:100%}}
+@media(max-width:560px){.brand{font-size:17px}.brand svg{width:23px}main{width:92%;padding-top:12px}.rail button{font-size:13px;text-align:center;padding:9px 0}.rail small{display:none}.controls{gap:5px;margin-top:8px}.controls button{font-size:12px;padding:4px 1px}#time{font-size:11px}#screen{display:none}aside{margin-top:17px}aside p{font-size:14px}h1{font-size:26px}h2{font-size:19px}}
+#openDraft{margin:19px 0 0;display:flex;align-items:center;justify-content:space-between;border:1px solid #ffffff22;border-radius:8px;background:#1c1c1a;font-size:14px;padding:11px 14px;width:100%;color:var(--gold)}
+#openDraft:hover{background:#262523}#openDraft span{font-size:12px;color:#dedbd4}
+#studio{width:min(620px,94vw);padding:24px 28px;max-height:94vh;max-height:94dvh;overflow:auto;color:var(--pale);background:linear-gradient(147deg,#302e2a,#1e1e1c 63%,#212224);border:1px solid #ffffff29;box-shadow:0 28px 90px #0007;border-radius:18px}
+#studio[open]{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#studio::backdrop{background:#080705b5;backdrop-filter:blur(12px)}
+#studio h2{font-size:22px}#studio .x{font-size:26px;line-height:1;padding:3px 6px;color:var(--dim)}
+#studio .type{display:flex;gap:24px;border-bottom:1px solid #ffffff21}
+.type button{padding:0 1px 9px;color:#ceccc5;border-bottom:2px solid transparent}
+.type button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+#studio select,#studio textarea{display:block;min-width:0;width:100%;background:#171714;color:var(--pale);font:inherit;border:1px solid #ffffff26;border-radius:8px}
+#studio select{padding:9px}#studio select:focus-visible,#studio textarea:focus-visible{outline:2px solid #ecd6b3;outline-offset:1px}
+#studio textarea{font-size:16px;line-height:1.8;resize:vertical;height:286px;min-height:140px;padding:13px 16px}
+#studio .choices{display:grid;gap:9px;grid-template-columns:minmax(0,1fr) 130px}
+#studio .actionBar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:#bcbab2}
+#resetDraft{padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+#saveDraft{margin-left:auto;background:var(--gold);color:#171614;padding:10px 18px;border-radius:24px;font-weight:600;font-size:14px}
+#studio button:disabled{color:#a5a197;text-decoration:none;cursor:default}
+#studio #saveDraft:disabled{opacity:.45;color:#191815}
+@media(max-width:560px){#studio{padding:15px 16px}#studio[open]{gap:13px}#studio .choices{grid-template-columns:minmax(0,1fr) 103px;font-size:13px}#studio textarea{padding:10px 12px;height:282px;line-height:1.65}#studio .actionBar span{width:100%;font-size:12px}#studio h2{font-size:20px}#studio select{padding:9px 5px}#saveDraft{font-size:13px;padding:9px 16px}}
+.resources{display:flex;gap:18px;align-items:center;color:var(--gold);font-size:14px}.resources button{font-size:inherit;padding:0}
+@media(max-width:540px){.resources,.resources a{font-size:12px;gap:12px}.brand{font-size:15px;gap:5px}.brand svg{width:19px}}
+@media(max-width:355px){.brand{font-size:0}.brand svg{width:27px}}
+</style></head>
+<body><main>
+<header><a class="brand" href="https://mlf631666711-cloud.github.io/remotion-gallery/?view=templates" title="返回动效模板"><svg viewBox="0 0 44 38"><path d="M0 2h23l9 7H0zm0 13h40l4 4-4 4H0zm0 14h32l-9 7H0z"/></svg>Remotion Gallery</a><div class="resources"><button id="templateInfo" type="button" aria-haspopup="dialog">整套提示词</button><a href="https://mlf631666711-cloud.github.io/remotion-gallery/downloads/card-motion.zip" download>模板源码 ↓</a></div></header>
+<section>
+<div class="viewer"><canvas width="1920" height="1080" aria-label="六种卡片动效演示"></canvas><span id="loading">准备演示中…</span>
+<div class="controls"><button id="play">播放</button><input aria-label="时间轴" id="seek" type="range" min="0" max="30" step="0.01" value="0"><span id="time">00:00 / 00:30</span><button id="audio">开启声音</button><button id="screen">全屏</button></div></div>
+<aside><h1>一张卡片，六种用法</h1><p>选择一个位置，预览它在片中的效果。</p><div class="rail"></div>
+<div class="bar"><h2 id="mode"></h2><button id="copy">复制动效提示词</button></div>
+<p id="how"></p><p id="use"></p>
+<button id="openDraft" aria-haspopup="dialog">改写提示词 <span>8 支短片 · 7 种动效　↗</span></button><pre id="script" hidden></pre></aside></section>
+<footer><details><summary>换成自己的素材试播</summary><div class="line"><label class="load">选择卡面<input type="file" accept="image/*" id="still" hidden></label><label class="load">选择影片<input type="file" accept="video/*" id="film" hidden></label></div>
+<p id="msg">素材只在本地预览。推荐 3:4 封面和 16:9 影片。刷新可恢复示例。</p>
+<div class="line"><label>角标标题　<input type="text" id="title" maxlength="15"></label><label>副标题　<input type="text" id="detail" maxlength="24"></label></div></details><label><input id="label" type="checkbox" checked> 在画面上标注使用位置</label></footer>
+</main>
+<dialog id="studio" aria-labelledby="studioName">
+<div class="bar"><h2 id="studioName">改写提示词</h2><button id="exitDraft" class="x" aria-label="关闭">×</button></div>
+<div class="type" role="group" aria-label="创作类型"><button id="productTab" aria-pressed="true">做动画短片</button><button id="motionTab" aria-pressed="false">做卡片动效</button></div>
+<div class="choices"><select id="topic" aria-label="选择短片或动效"></select><select id="edition" aria-label="版本"><option value="prompt">人工提示词</option><option value="reference">拆解提示词</option></select></div>
+<textarea id="draft" aria-label="编辑提示词" spellcheck="false"></textarea>
+<div class="actionBar"><span>可以直接改写，刷新页面后恢复示例。</span><button id="resetDraft">恢复原文</button><button id="saveDraft" aria-live="polite">复制提示词</button></div>
+</dialog>
+<!-- BUNDLE -->
+<script src="config.js"></script><script src="prompts.js"></script><script src="motion.js"></script><script src="player.js"></script><!-- TOOLS -->
+<style>
+#tpl{padding:clamp(16px,4vw,30px);max-height:90dvh;max-width:92vw;width:660px;border-radius:18px;background:#222220;color:#faf6ec;border:1px solid #ffffff24;box-shadow:0 20px 95px #0009}
+#tpl::backdrop{background:#080706bb;backdrop-filter:blur(10px)}
+#tpl .tpl-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#tpl button,#tpl a{font:600 14px/1.5 "Microsoft YaHei",sans-serif;border:0;color:#e9d0aa;background:transparent;min-height:36px;padding:0;cursor:pointer}
+#tpl b{font-size:22px}#tpl .tpl-versions{display:flex;gap:20px;margin:14px 0}
+#tpl button[aria-pressed]{color:#bdb8b0}#tpl button[aria-pressed=true]{color:#f1d7aa;box-shadow:0 2px #f1d7aa}
+#tpl pre{margin:16px 0;max-height:48dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.85 "Microsoft YaHei",sans-serif}
+#tpl #tplCopy{background:#ecd6b3;color:#211e18;padding:9px 16px;border-radius:9px}
+</style>
+<dialog id="tpl" aria-labelledby="tplTitle">
+ <div class="tpl-row"><b id="tplTitle"></b><button id="tplClose" aria-label="关闭模板提示词">关闭 ×</button></div>
+ <div class="tpl-versions"><button type="button" aria-pressed="true" data-tpl="prompt">创作需求</button><button type="button" aria-pressed="false" data-tpl="reference">制作拆解</button></div>
+ <pre id="tplText" tabindex="0"></pre>
+ <div class="tpl-row"><a href="https://mlf631666711-cloud.github.io/remotion-gallery/downloads/card-motion.zip" download>下载模板源码 ↓</a><button id="tplCopy" aria-live="polite">复制提示词</button></div>
+</dialog>
+<script>
+(()=>{
+ const data={
+  "title": "六种卡片动效",
+  "prompt": "我想用一台复古咖啡机的产品短片，演示同一套卡片在视频里能怎么用。请做成一段 30 秒的 HTML 动画，分成六段，每段 5 秒。片头翻开封面进入产品镜头，接着用展开式目录介绍章节，再做测评角标、咖啡制作分镜和可拖动的调色对比，片尾把卡片收进资料袋。用暗色背景和有纸张厚度的浅色卡片。网页可以分段播放、复制提示词，也能换成我自己的封面和视频。",
+  "reference": "制作一套 16:9、30 秒的卡片动效模板。以提供的产品视频、八张卡面和一套统一的暖白纸张材质为基础，使用 Canvas 2D 绘制。统一边距、圆角、阴影和运动节奏。\n\n00–05 秒　翻面入画。沿弧线展开卡片，主卡翻面至最窄处切入视频，舒展至全屏。\n05–10 秒　手风琴目录。三个章节共用一行，选中的镜头加宽，保留其余两章的标题。\n10–15 秒　角标抽屉。产品卡停在画面边缘，抽出名称与一句说明，保持主体可见。\n15–20 秒　分镜展开。按原片时间顺序摊开三张定格，标出镜头名和采样时间。\n20–25 秒　同帧滑尺。同一视频帧左右对齐，左边去色，右边保留原色。分界线支持鼠标与触控。\n25–30 秒　资料装袋。八张卡片依次归拢，落入纸袋，露出资源索引和仓库地址。\n\n支持逐段定位、暂停和更换本地素材。提供提示词编辑与复制，允许关闭教程标注。网页预览和逐帧导出共用时间轴。",
+  "description": "从片头到片尾，用自己的封面和视频试播六种动效。"
+};
+ const el=id=>document.getElementById(id), dialog=el('tpl'), text=el('tplText'), copy=el('tplCopy');
+ const versions=dialog.querySelectorAll('[data-tpl]');
+ const choose=key=>{
+   versions.forEach(v=>v.setAttribute('aria-pressed',String(v.dataset.tpl===key)));
+   copy.textContent='复制提示词';
+   text.textContent=data[key];text.scrollTop=0;
+ };
+ el('tplTitle').textContent=data.title;
+ el('templateInfo').onclick=()=>{
+   if(el('auto')?.getAttribute('aria-pressed')==='true')el('auto').click();
+   if(el('play')?.textContent==='暂停')el('play').click();
+   choose('prompt');dialog.showModal()
+ };
+ versions.forEach(v=>v.onclick=()=>choose(v.dataset.tpl));
+ el('tplClose').onclick=()=>dialog.close();
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(text.textContent)}
+   catch{
+     const selection=window.getSelection();selection.removeAllRanges();selection.selectAllChildren(text);
+     let ok=false;try{ok=document.execCommand('copy')}catch{}
+     if(!ok){copy.textContent='请手动复制';return}
+     selection.removeAllRanges()
+   }
+   copy.textContent='已复制'
+ };
+})();
+</script>
+</body></html>

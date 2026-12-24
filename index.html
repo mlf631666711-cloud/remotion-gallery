@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Remotion Gallery · 动画作品集</title>
-<meta name="description" content="按 GPT、DeepSeek、Claude 和 Gemini 浏览动画作品，播放短片、复制制作提示词和下载独立源码。">
+<meta name="description" content="按 GPT、DeepSeek、Claude 和 Gemini 浏览动画作品，播放短片、复制制作提示词和下载独立源码。动效模板支持体验卡片展播与六种场景。">
 <meta name="theme-color" content="#101113">
 <meta property="og:title" content="Remotion Gallery · 动画作品集">
 <meta property="og:description" content="动画 Demo、制作提示词与可独立运行的网页源码。">
@@ -13,9 +13,10 @@
 <meta property="og:image" content="https://mlf631666711-cloud.github.io/remotion-gallery/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="gallery/style.css">
+<link rel="stylesheet" href="gallery/style.css?v=templates1">
 <script src="gallery/data.js" defer></script>
-<script src="gallery/main.js" defer></script>
+<script src="gallery/templates.js?v=1" defer></script>
+<script src="gallery/main.js?v=templates1" defer></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -23,6 +24,7 @@
  <nav aria-label="浏览内容">
   <a href="?view=demo" data-view="demo"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>Demo</a>
   <a href="?view=source" data-view="source"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>制作提示词 + 源码</a>
+  <a href="?view=templates" data-view="templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>动效模板</a>
  </nav>
  <a class="github" href="https://github.com/mlf631666711-cloud/remotion-gallery" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.57.1.78-.25.78-.55v-2.15c-3.2.69-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.22c.98 0 1.94.13 2.86.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.43-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.14v3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub ↗</a>
 </div></header>
@@ -38,5 +40,11 @@
 <footer class="wrap"><span>Remotion Gallery</span><a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.md">中文说明 ↗</a><a href="https://github.com/mlf631666711-cloud/remotion-gallery/blob/main/README.en.md">English ↗</a></footer>
 <div id="toast" role="status" hidden></div>
 <dialog id="manual"><form method="dialog"><strong>选中后复制提示词</strong><button>关闭 ×</button></form><textarea readonly aria-label="完整提示词"></textarea></dialog>
+<dialog id="inspect" aria-labelledby="inspectTitle">
+ <form method="dialog"><strong id="inspectTitle"></strong><button aria-label="关闭提示词">关闭 ×</button></form>
+ <div class="versions" role="group" aria-label="模板提示词版本"><button data-edition="prompt">创作需求</button><button data-edition="reference">制作拆解</button></div>
+ <pre tabindex="0"></pre>
+ <div class="actions"><a class="action" href="#">在线体验 ↗</a><button class="action copy" aria-live="polite">复制提示词</button></div>
+</dialog>
 </body>
 </html>

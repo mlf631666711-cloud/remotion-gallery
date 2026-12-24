@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+prompt-cards/提示词展播.html
+prompt-cards/src/art/cover*.png
+prompt-cards/src/art/pull*.png
+prompt-cards/src/art/hud*.png
+prompt-cards/src/out/*
+!prompt-cards/src/out/score.mp3
+card-motion/一张卡片，六种用法.html
+card-motion/*.mp4
